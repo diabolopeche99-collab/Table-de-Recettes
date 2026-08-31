@@ -898,6 +898,7 @@ window.addEventListener('DOMContentLoaded', () => {
           <div style="padding:.9rem 1.7rem; border-top:1px dashed var(--border); display:flex; gap:.55rem; flex-wrap:wrap;">
             <button class="btn btn-ghost-dark btn-sm" onclick="openModalRecette()">+ Saisir manuellement</button>
             <button class="btn btn-ghost-dark btn-sm" onclick="switchTab('bibliotheque')">📚 Depuis la bibliothèque</button>
+            <button class="btn btn-sm" onclick="viderRecette()" style="background:transparent;border:1px solid rgba(192,19,42,0.35);color:#b83333;font-family:'DM Mono',monospace;font-size:.61rem;letter-spacing:.08em;cursor:pointer;padding:.32rem .75rem;border-radius:2px;margin-left:auto;" title="Vider le tableau">🗑 Vider la recette</button>
           </div>
         </div>
       </div>
@@ -2108,6 +2109,23 @@ function esc(str) {
 // ═══════════════════════════════════════════════════════════
 // CRUD RECETTE
 // ═══════════════════════════════════════════════════════════
+function viderRecette() {
+  if (ingredients.length === 0) { toast('Le tableau est déjà vide'); return; }
+  confirmAction({
+    title: 'Vider la recette en cours',
+    msg: 'Tous les ingrédients du tableau seront supprimés.',
+    detail: `${ingredients.length} ingrédient${ingredients.length>1?'s':''} · masse totale : ${Math.ceil(ingredients.reduce((s,i)=>s+(parseFloat(i.masse)||0),0))} g`,
+    btnLabel: 'Vider le tableau',
+    callback: () => {
+      ingredients = [];
+      ['nom','auteur','notes'].forEach(k => document.getElementById('meta-'+k).value = '');
+      document.getElementById('meta-date').value = new Date().toISOString().slice(0,10);
+      render();
+      toast('Tableau vidé');
+    }
+  });
+}
+
 function updateField(id, field, value) {
   const ing = ingredients.find(i=>i.id===id);
   if (ing) { ing[field]=value; render(); }
