@@ -1149,6 +1149,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // Le pouvoir sucrant (ps) est un index sans unité.
 // Les grammes sont TOUJOURS calculés à la volée : g = masse × % / 100
 // ═══════════════════════════════════════════════════════════
+let modeGanache   = true;
 let ingredients   = [];
 let biblio        = [];
 let savedRecettes = [];
@@ -2706,7 +2707,6 @@ function exportRecettePDF(id) {
 // ═══════════════════════════════════════════════════════════
 // MODE GANACHE / CLASSIQUE
 // ═══════════════════════════════════════════════════════════
-let modeGanache = true;
 
 function switchMode(isGanache) {
   modeGanache = isGanache;
