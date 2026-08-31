@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- v1787758927 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recette Pâtisserie Chocolaterie Confiserie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script type="module">
+// ── Firebase SDK ──────────────────────────────────────────
+import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+                                                  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
+                                                  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyDo__B2NsBvLzluHA0y0tt9UbiP2tWC7a0",
+  authDomain:        "table-de-recettes.firebaseapp.com",
+  projectId:         "table-de-recettes",
+  storageBucket:     "table-de-recettes.firebasestorage.app",
+  messagingSenderId: "1018521081561",
+  appId:             "1:1018521081561:web:ec98273203861b01a210c8"
+};
+
+const fbApp  = initializeApp(firebaseConfig);
+const auth   = getAuth(fbApp);
+const db     = getFirestore(fbApp);
+const provider = new GoogleAuthProvider();
+
+// ── Exposer les fonctions Firebase à l'app ────────────────
+window._fb = {
+  // Connexion Google
+  login: () => signInWithPopup(auth, provider),
+  // Déconnexion
+  logout: () => signOut(auth),
+
+  // Sauvegarder tout l'état utilisateur dans Firestore
+  saveAll: async (uid, data) => {
+    try {
+      await setDoc(doc(db, 'users', uid), data, { merge: true });
+    } catch(e) { console.error('Firestore saveAll:', e); }
+  },
+
+  // Charger l'état utilisateur depuis Firestore
+  loadAll: async (uid) => {
+    try {
+      const snap = await getDoc(doc(db, 'users', uid));
+      return snap.exists() ? snap.data() : null;
+    } catch(e) { console.error('Firestore loadAll:', e); return null; }
+  },
+
+  // Surveiller l'état de connexion
+  onAuth: (cb) => onAuthStateChanged(auth, cb),
+};
+
+// Déclencher l'init de l'app une fois Firebase prêt
+window.dispatchEvent(new Event('firebase-ready'));
+</script>
+
+<script>
+// Chargement non-bloquant de jsPDF
+function loadScript(src, cb) {
+  const s = document.createElement('script');
+  s.src = src; s.async = true;
+  s.onload = cb || null;
+  s.onerror = () => console.warn('Script non chargé (CDN inaccessible) :', src);
+  document.head.appendChild(s);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => {
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+  });
+});
+</script>
+<style>
+  :root {
+    --bg:         #fdf8f2;
+    --bg-soft:    #f5ede0;
+    --bg-mid:     #ecdbbf;
+    --black:      #3d1f0d;
+    --black-mid:  #5c2e10;
+    --gray:       #8b5a2b;
+    --gray-lt:    #b48a60;
+    --border:     #d4b896;
+    --border-dk:  #a07040;
+    --shadow:     0 4px 24px rgba(61,31,13,0.10);
+    --ok:         #1a7a35;
+    --warn:       #c0132a;
+    /* Extras chocolat */
+    --choc-dark:  #3d1f0d;
+    --choc-mid:   #5c2e10;
+    --choc-light: #8b5a2b;
+    --ivoire:     #fdf8f2;
+    --ivoire-mid: #f5ede0;
+    --row-even:   #fdf1e5;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Mono',monospace; background:var(--bg-soft); color:var(--black); min-height:100vh; }
+
+  /* ── HEADER ── */
+  header { background:#3d1f0d; padding:1.8rem 3rem 0; position:relative; overflow:hidden; }
+  header::before { content:''; position:absolute; top:-40px; left:-40px; width:200px; height:200px; border:1px solid rgba(255,255,255,0.05); border-radius:50%; }
+  header::after  { content:''; position:absolute; bottom:-60px; right:100px; width:160px; height:160px; border:1px solid rgba(255,255,255,0.04); border-radius:50%; }
+  .header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.4rem; position:relative; z-index:1; }
+  .header-title { font-family:'Cormorant Garamond',serif; color:#fdf8f2; }
+  .header-title h1 { font-size:2.2rem; font-weight:300; letter-spacing:0.08em; line-height:1; }
+  .header-title h1 em { color:#d4b896; font-style:italic; }
+  .header-title p { font-size:0.62rem; color:rgba(255,255,255,0.32); letter-spacing:0.25em; text-transform:uppercase; margin-top:0.5rem; }
+  .header-actions { display:flex; gap:0.7rem; }
+
+  /* ── ONGLETS ── */
+  .tabs { display:flex; position:relative; z-index:1; overflow-x:auto; }
+  .tab-btn { font-family:'DM Mono',monospace; font-size:0.67rem; letter-spacing:0.12em; text-transform:uppercase; padding:0.7rem 1.5rem; border:none; cursor:pointer; background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.42); border-radius:3px 3px 0 0; transition:all 0.18s; position:relative; margin-right:2px; white-space:nowrap; }
+  .tab-btn:hover { background:rgba(255,255,255,0.13); color:rgba(255,255,255,0.8); }
+  .tab-btn.active { background:#fdf8f2; color:#3d1f0d; font-weight:400; }
+  .tab-btn.active::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:#d4b896; }
+  .tab-badge { display:inline-block; background:rgba(255,255,255,0.18); color:#fff; font-size:0.5rem; padding:0.1rem 0.4rem; border-radius:10px; margin-left:0.4rem; vertical-align:middle; }
+  .tab-btn.active .tab-badge { background:#3d1f0d; color:#fdf8f2; }
+
+  /* ── BOUTONS ── */
+  .btn { padding:0.55rem 1.3rem; border:none; cursor:pointer; font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; transition:all 0.18s; border-radius:2px; }
+  .btn-primary { background:#3d1f0d; color:#fdf8f2; }
+  .btn-primary:hover { background:#5c2e10; }
+  .btn-ghost { background:transparent; color:rgba(255,255,255,0.65); border:1px solid rgba(255,255,255,0.28); }
+  .btn-ghost:hover { border-color:rgba(255,255,255,0.75); color:#fff; }
+  .btn-ghost-dark { background:transparent; color:var(--gray); border:1px solid var(--border); }
+  .btn-ghost-dark:hover { border-color:var(--black-mid); color:var(--black); }
+  .btn-danger { background:transparent; color:#b83333; border:1px solid rgba(160,50,50,0.35); font-size:0.63rem; padding:0.38rem 0.75rem; }
+  .btn-danger:hover { background:rgba(160,50,50,0.07); }
+  .btn-inject { background:var(--bg-mid); color:var(--black-mid); border:1px solid var(--border-dk); font-size:0.61rem; padding:0.36rem 0.85rem; letter-spacing:0.07em; }
+  .btn-inject:hover { background:#3d1f0d; color:#fdf8f2; border-color:#3d1f0d; }
+  .btn-sm { padding:0.32rem 0.75rem; font-size:0.61rem; }
+
+  /* ── LAYOUT ── */
+  .main { max-width:1700px; margin:0 auto; padding:2rem 1.8rem; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  .layout-split { display:flex; gap:1.4rem; align-items:flex-start; }
+  .table-panel { flex:1; min-width:0; }
+  .sidebar { width:270px; flex-shrink:0; }
+
+  /* ── PANEL CARD ── */
+  .panel-card { background:var(--bg); border:1px solid var(--border); border-radius:2px; margin-bottom:1.8rem; box-shadow:var(--shadow); overflow:hidden; }
+  .panel-header { background:var(--bg-soft); padding:1.1rem 1.7rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:.6rem; }
+  .panel-header h2 { font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:400; color:var(--black); letter-spacing:0.04em; }
+  .panel-header p { font-size:0.61rem; color:var(--gray); margin-top:0.2rem; }
+
+  /* META */
+  .recette-meta { display:flex; gap:1.4rem; padding:1.1rem 1.7rem; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .meta-field { display:flex; flex-direction:column; gap:0.28rem; }
+  .meta-field label { font-size:0.56rem; color:var(--gray); letter-spacing:0.2em; text-transform:uppercase; }
+  .meta-field input { font-family:'DM Mono',monospace; font-size:0.78rem; border:1px solid var(--border); background:var(--bg-soft); color:var(--black); padding:0.38rem 0.65rem; border-radius:2px; outline:none; min-width:155px; transition:border-color 0.18s; }
+  .meta-field input:focus { border-color:var(--black); }
+
+  /* ── TABLE ANALYTIQUE — colonnes fixes, alignement garanti ── */
+  .table-wrapper { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  table {
+    width:max-content;   /* le tableau prend sa largeur naturelle, pas celle du parent */
+    min-width:100%;
+    border-collapse:collapse;
+    font-size:0.68rem;
+    table-layout:fixed;  /* colonnes strictement respectées */
+  }
+
+  /* Largeurs fixes via colgroup — définies dans le HTML */
+  col.c-nom   { width:160px; }
+  col.c-masse { width: 85px; }
+  col.c-pct   { width: 46px; }
+  col.c-g     { width: 58px; }
+  col.c-ps    { width: 58px; }
+  col.c-act   { width: 68px; }
+
+  /* En-têtes ligne 1 */
+  thead tr.head1 th {
+    background:#3d1f0d; color:#f5e6d0;
+    padding:0.6rem 0;
+    text-align:center;
+    font-weight:300; letter-spacing:0.06em; white-space:nowrap; font-size:0.59rem;
+    border-right:2px solid rgba(255,255,255,0.12);
+    overflow:hidden;
+  }
+  thead tr.head1 th:last-child { border-right:none; }
+  thead tr.head1 th.th-nom   { text-align:left; padding-left:10px; border-right:2px solid rgba(255,255,255,0.12); }
+  thead tr.head1 th.th-masse { border-right:2px solid rgba(255,255,255,0.12); }
+  thead tr.head1 th.th-act   { border-right:none; }
+
+  /* En-têtes ligne 2 : % et g */
+  thead tr.head2 th {
+    background:#5c2e10;
+    font-size:0.5rem; color:rgba(245,230,208,0.6);
+    padding:0.22rem 0;
+    text-align:center;
+    letter-spacing:0.1em; text-transform:uppercase;
+    border-right:1px solid rgba(255,255,255,0.07);
+    overflow:hidden;
+  }
+  thead tr.head2 th.sep-right { border-right:2px solid rgba(255,255,255,0.14); }
+  thead tr.head2 th:last-child { border-right:none; }
+
+  /* Lignes body */
+  tbody tr { transition:background 0.12s; }
+  tbody tr:hover { background:#faecd6; }
+  tbody tr.ingredient-row { border-bottom:1px solid var(--border); }
+
+  /* Cellules body */
+  td {
+    padding:0.44rem 0;
+    vertical-align:middle;
+    text-align:center;
+    color:var(--black);
+    overflow:hidden;
+    white-space:nowrap;
+    border-right:1px solid rgba(208,208,208,0.5);
+  }
+  td:last-child { border-right:none; }
+  td.td-nom   { text-align:left;  padding-left:10px; border-right:2px solid var(--border); }
+  td.td-masse {
+    text-align:center;
+    border-right:2px solid var(--border);
+    font-variant-numeric:tabular-nums;
+    padding:0 8px;
+    vertical-align:middle;
+  }
+  /* % : centré dans sa demi-colonne */
+  td.td-pct {
+    text-align:center;
+    padding:0 2px;
+    color:var(--gray);
+    font-size:0.65rem;
+    font-variant-numeric:tabular-nums;
+    border-right:1px solid rgba(150,150,150,0.25);
+    white-space:nowrap;
+  }
+  /* g : centré dans sa demi-colonne */
+  td.td-g {
+    text-align:center;
+    padding:0 2px;
+    color:var(--black-mid);
+    font-size:0.65rem;
+    font-variant-numeric:tabular-nums;
+    border-right:2px solid var(--border);
+    white-space:nowrap;
+  }
+  td.td-g.last-g { border-right:2px solid var(--border); }
+  td.td-ps    { text-align:center; border-right:2px solid var(--border); font-variant-numeric:tabular-nums; font-size:0.65rem; }
+  td.td-act   { text-align:center; border-right:none; white-space:nowrap; padding:0 4px; }
+
+  /* Valeur zéro = grisée */
+  .v-zero { color:#cccccc; }
+
+  /* Input dans cellule nom */
+  td.td-nom input[type="text"] {
+    font-family:'DM Mono',monospace; font-size:0.68rem;
+    border:1px solid transparent; background:transparent; color:var(--black);
+    padding:0.2rem 0.3rem; border-radius:2px;
+    width:100%; outline:none; transition:all 0.12s; text-align:left;
+  }
+  td.td-nom input[type="text"]:focus { border-color:var(--black-mid); background:var(--bg-soft); }
+
+  /* Input dans cellule masse */
+  td.td-masse input[type="number"] {
+    font-family:'DM Mono',monospace; font-size:0.68rem;
+    border:1px solid transparent; background:transparent; color:var(--black);
+    padding:0.44rem 0; border-radius:2px;
+    width:100%; outline:none; transition:all 0.12s;
+    text-align:center !important;
+    -moz-appearance:textfield;
+    box-sizing:border-box;
+  }
+  td.td-masse input[type="number"]:focus { border-color:var(--black-mid); background:var(--bg-soft); }
+  td.td-masse input[type="number"]::-webkit-outer-spin-button,
+  td.td-masse input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance:none; margin:0;
+  }
+
+  /* Ligne Total */
+  tfoot tr.total-row td {
+    background:#f5ede0; border-top:2px solid #3d1f0d;
+    color:#3d1f0d; font-size:0.68rem; font-variant-numeric:tabular-nums;
+    padding:0.44rem 0;
+  }
+  tfoot tr.total-row td.td-nom { font-family:'Cormorant Garamond',serif; font-size:0.84rem; font-style:italic; text-align:center; padding-left:0; }
+
+  /* Ligne % recette */
+  tfoot tr.pct-row td {
+    background:#ecdbbf; color:#5c2e10;
+    font-size:0.64rem; font-variant-numeric:tabular-nums;
+    padding:0.38rem 0;
+  }
+  tfoot tr.pct-row td.td-nom { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.74rem; text-align:center; padding-left:0; }
+
+  /* Ligne recommandations */
+  tfoot tr.reco-row td {
+    background:#fdf8f2;
+    font-size:0.72rem;
+    border-top:1px dashed #d4b896;
+    padding:0.55rem 0;
+    text-align:center;
+  }
+  tfoot tr.reco-row td.td-nom { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.72rem; color:var(--gray); text-align:center; padding-left:0; }
+  .reco-ok   { color:var(--ok);   font-weight:700; font-size:0.82rem; }
+  .reco-warn { color:var(--warn); font-weight:700; font-size:0.82rem; }
+  .reco-na   { color:#c4a882; }
+  .reco-seuil { font-size:0.6rem; display:block; font-weight:500; margin-top:0.15rem; opacity:0.9; }
+
+  /* ── SIDEBAR ── */
+  .resume-card { background:#3d1f0d; border-radius:2px; padding:1.4rem; color:#f5e6d0; box-shadow:var(--shadow); position:sticky; top:1.4rem; }
+  .resume-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-weight:300; letter-spacing:0.06em; margin-bottom:1.1rem; color:#d4b896; }
+  .resume-item { display:flex; justify-content:space-between; align-items:baseline; padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.09); font-size:0.67rem; }
+  .resume-item:last-child { border-bottom:none; }
+  .resume-label { color:rgba(245,230,208,0.55); flex:1; line-height:1.4; }
+  .resume-value { color:#f5e6d0; font-size:0.75rem; margin-left:0.5rem; font-variant-numeric:tabular-nums; }
+  .resume-value.hl { color:#fdf8f2; font-size:0.85rem; }
+  .gauge { margin-top:1.4rem; }
+  .g-label { font-size:0.55rem; color:rgba(245,230,208,0.35); text-transform:uppercase; letter-spacing:0.2em; margin-bottom:0.55rem; }
+  .g-bar-wrap { background:rgba(245,230,208,0.15); border-radius:2px; height:4px; margin-bottom:0.65rem; overflow:hidden; }
+  .g-bar { height:100%; border-radius:2px; transition:width 0.38s ease; }
+  .g-item { margin-bottom:0.45rem; }
+  .g-item-lbl { display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(245,230,208,0.45); margin-bottom:0.22rem; }
+
+  /* ── BIBLIOTHÈQUE ── */
+  .lib-toolbar { padding:0.9rem 1.7rem; display:flex; align-items:center; gap:0.9rem; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .search-input { font-family:'DM Mono',monospace; font-size:0.72rem; border:1px solid var(--border); background:var(--bg-soft); color:var(--black); padding:0.45rem 0.85rem; border-radius:2px; outline:none; min-width:210px; transition:border-color 0.18s; }
+  .search-input:focus { border-color:var(--black); }
+  .search-input::placeholder { color:var(--gray-lt); }
+  .cat-filter { font-family:'DM Mono',monospace; font-size:0.67rem; border:1px solid var(--border); background:var(--bg-soft); color:var(--black); padding:0.45rem 0.65rem; border-radius:2px; outline:none; cursor:pointer; }
+  .lib-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1px; background:var(--border); }
+  .lib-card { background:var(--bg); padding:1rem 1.3rem; transition:background 0.14s; animation:fadeIn 0.2s ease; }
+  .lib-card:hover { background:var(--bg-soft); }
+  .lib-card-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:0.75rem; gap:0.5rem; }
+  .lib-card-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:400; color:var(--black); line-height:1.2; flex:1; }
+  .lib-card-cat { font-size:0.53rem; color:var(--gray); background:var(--bg-mid); padding:0.18rem 0.5rem; border-radius:20px; letter-spacing:0.09em; text-transform:uppercase; white-space:nowrap; margin-top:0.1rem; }
+  .lib-vals { display:grid; grid-template-columns:repeat(4,1fr); gap:0.45rem 0.28rem; margin-bottom:0.85rem; }
+  .lv { display:flex; flex-direction:column; gap:0.13rem; }
+  .lv-lbl { font-size:0.5rem; color:var(--gray-lt); letter-spacing:0.08em; text-transform:uppercase; }
+  .lv-num { font-size:0.68rem; color:var(--black-mid); font-variant-numeric:tabular-nums; }
+  .lv-num.empty { color:var(--border); }
+  .lib-card-actions { display:flex; gap:0.45rem; align-items:center; padding-top:0.65rem; border-top:1px solid var(--border); }
+  .lib-card-actions .spacer { flex:1; }
+  .lib-empty { padding:3rem; text-align:center; grid-column:1/-1; }
+  .lib-empty p { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--gray); opacity:0.55; }
+
+  /* Breadcrumb navigation dossiers */
+  .folder-breadcrumb {
+    display:flex; align-items:center; flex-wrap:wrap; gap:0.15rem;
+    padding:0.5rem 1rem; border-bottom:1px solid var(--border);
+    font-size:0.6rem; color:var(--gray-lt);
+    min-height:32px;
+  }
+  .folder-breadcrumb-item {
+    cursor:pointer; color:var(--gray); transition:color 0.13s;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;
+  }
+  .folder-breadcrumb-item:hover { color:var(--black); }
+  .folder-breadcrumb-item.current { color:var(--black); font-weight:500; cursor:default; }
+  .folder-breadcrumb-sep { color:var(--border-dk); margin:0 1px; }
+  /* Sous-dossier indenté */
+  .folder-item.subfolder { padding-left:1.8rem; }
+  .folder-item.subfolder .folder-icon { font-size:0.78rem; }
+  /* Bouton nouveau sous-dossier (visible au survol d'un dossier actif) */
+  .folder-addsub {
+    display:none; background:none; border:none; cursor:pointer;
+    color:var(--gray-lt); font-size:0.72rem; padding:0.1rem 0.25rem;
+    border-radius:2px; transition:all 0.13s; flex-shrink:0;
+  }
+  .folder-item:hover .folder-addsub { display:block; }
+  .folder-addsub:hover { color:var(--black); background:var(--bg-mid); }
+
+  /* ── MES RECETTES — DOSSIERS ── */
+  .rec-layout { display:flex; min-height:400px; }
+  .folders-panel {
+    width:220px; flex-shrink:0;
+    border-right:1px solid var(--border);
+    background:var(--bg-soft);
+    padding:0.8rem 0;
+  }
+  .folders-title {
+    font-size:0.54rem; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--gray-lt); padding:0 1rem 0.55rem; display:flex;
+    align-items:center; justify-content:space-between;
+  }
+  .folders-title button {
+    background:none; border:none; cursor:pointer; color:var(--gray);
+    font-size:0.9rem; line-height:1; padding:0 0.2rem;
+    transition:color 0.14s;
+  }
+  .folders-title button:hover { color:var(--black); }
+  .folder-item {
+    display:flex; align-items:center; gap:0.5rem;
+    padding:0.5rem 1rem; cursor:pointer;
+    font-size:0.7rem; color:var(--black-mid);
+    transition:background 0.13s; position:relative;
+    border-left:2px solid transparent;
+  }
+  .folder-item:hover { background:var(--bg-mid); }
+  .folder-item.active {
+    background:#fdf8f2; color:#3d1f0d; font-weight:400;
+    border-left-color:#8b5a2b;
+  }
+  .folder-icon { font-size:0.85rem; flex-shrink:0; }
+  .folder-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .folder-count {
+    font-size:0.52rem; background:var(--bg-mid); color:var(--gray);
+    padding:0.08rem 0.38rem; border-radius:10px; flex-shrink:0;
+  }
+  .folder-item.active .folder-count { background:#3d1f0d; color:#f5e6d0; }
+  .folder-del {
+    display:none; background:none; border:none; cursor:pointer;
+    color:var(--gray-lt); font-size:0.72rem; padding:0.1rem 0.25rem;
+    border-radius:2px; transition:all 0.13s; flex-shrink:0;
+  }
+  .folder-item:hover .folder-del { display:block; }
+  .folder-del:hover { color:#b83333; background:rgba(150,50,50,0.09); }
+  .folder-rename {
+    display:none; background:none; border:none; cursor:pointer;
+    color:var(--gray-lt); font-size:0.72rem; padding:0.1rem 0.25rem;
+    border-radius:2px; transition:all 0.13s; flex-shrink:0;
+  }
+  .folder-item:hover .folder-rename { display:block; }
+  .folder-rename:hover { color:var(--black-mid); background:var(--bg-mid); }
+
+  /* Panneau droit : grille des recettes */
+  .recipes-panel { flex:1; min-width:0; }
+  .recipes-panel-header {
+    padding:0.75rem 1.4rem; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; gap:0.7rem; flex-wrap:wrap;
+  }
+  .recipes-panel-title {
+    font-family:'Cormorant Garamond',serif; font-size:1rem;
+    font-weight:400; color:var(--black);
+  }
+  .rec-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:1rem; padding:1.3rem; }
+  .saved-card { border:1px solid var(--border); border-radius:2px; padding:1.1rem 1.2rem; background:var(--bg-soft); cursor:pointer; transition:all 0.18s; position:relative; animation:fadeIn 0.2s ease; }
+  .saved-card:hover { border-color:var(--black); background:var(--bg); box-shadow:0 4px 18px rgba(0,0,0,0.1); transform:translateY(-2px); }
+  .sc-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:400; color:var(--black); margin-bottom:0.25rem; line-height:1.2; padding-right:1.2rem; }
+  .sc-meta { font-size:0.59rem; color:var(--gray); margin-bottom:0.65rem; }
+  .sc-tags { display:flex; flex-wrap:wrap; gap:0.3rem; margin-bottom:0.7rem; }
+  .sc-tag { font-size:0.51rem; padding:0.13rem 0.45rem; border-radius:20px; background:var(--bg-mid); color:var(--gray); border:1px solid var(--border); }
+  .sc-footer { display:flex; justify-content:space-between; align-items:center; padding-top:0.6rem; border-top:1px solid var(--border); gap:0.4rem; flex-wrap:wrap; }
+  .sc-date { font-size:0.55rem; color:var(--gray-lt); }
+  .sc-actions { display:flex; gap:0.35rem; align-items:center; }
+  .sc-del { background:transparent; border:none; cursor:pointer; color:var(--gray-lt); font-size:0.75rem; padding:0.15rem 0.32rem; border-radius:2px; transition:all 0.14s; }
+  .sc-del:hover { color:#b83333; background:rgba(150,50,50,0.07); }
+  .sc-move { background:transparent; border:1px solid var(--border); cursor:pointer; color:var(--gray); font-size:0.6rem; font-family:'DM Mono',monospace; letter-spacing:0.06em; padding:0.2rem 0.5rem; border-radius:2px; transition:all 0.14s; }
+  .sc-move:hover { border-color:var(--black-mid); color:var(--black); }
+  .sc-pdf { background:transparent; border:1px solid var(--border); cursor:pointer; color:var(--gray); font-size:0.6rem; font-family:'DM Mono',monospace; letter-spacing:0.06em; padding:0.2rem 0.5rem; border-radius:2px; transition:all 0.14s; }
+  .sc-pdf:hover { border-color:#8b5a2b; color:#8b5a2b; background:rgba(139,90,43,0.07); }
+  .sc-open:hover { background:#5c2e10; }
+  .rec-empty { padding:3rem; text-align:center; }
+  .rec-empty p { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--gray); opacity:0.55; }
+  .rec-empty small { display:block; font-size:0.61rem; color:var(--gray-lt); margin-top:0.4rem; }
+
+  /* Modal déplacer */
+  .folder-pick-list { display:flex; flex-direction:column; gap:0.4rem; margin:0.8rem 0; max-height:280px; overflow-y:auto; }
+  .folder-pick-item {
+    display:flex; align-items:center; gap:0.65rem;
+    padding:0.55rem 0.85rem; border:1px solid var(--border);
+    border-radius:2px; cursor:pointer; transition:all 0.14s;
+    font-size:0.72rem; color:var(--black-mid); background:var(--bg-soft);
+  }
+  .folder-pick-item:hover { border-color:var(--black); background:var(--bg); color:var(--black); }
+  .folder-pick-item.selected { border-color:#3d1f0d; background:#3d1f0d; color:#f5e6d0; }
+
+  /* ── MODALS ── */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.58); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:#fdf8f2; border-radius:2px; padding:1.9rem; width:520px; max-width:95vw; max-height:92vh; overflow-y:auto; box-shadow:0 24px 70px rgba(61,31,13,0.22); border-top:3px solid #3d1f0d; }
+  .modal h3 { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:400; margin-bottom:0.22rem; color:var(--black); }
+  .modal-sub { font-size:0.6rem; color:var(--gray); letter-spacing:0.08em; margin-bottom:1.2rem; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.5rem; }
+  .ff { display:flex; flex-direction:column; gap:0.28rem; }
+  .ff.full { grid-column:1/-1; }
+  .ff label { font-size:0.58rem; color:var(--gray); letter-spacing:0.16em; text-transform:uppercase; }
+  .ff input { font-family:'DM Mono',monospace; font-size:0.76rem; border:1px solid var(--border); background:var(--bg-soft); color:var(--black); padding:0.48rem 0.65rem; border-radius:2px; outline:none; transition:border-color 0.18s; }
+  .ff input:focus { border-color:var(--black); }
+  .ff .ff-hint { font-size:0.54rem; color:var(--gray-lt); margin-top:0.15rem; }
+  .modal-actions { display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.4rem; }
+  .inject-modal { width:360px; }
+  .inject-modal .ff input[type="number"] { font-size:1.05rem; padding:0.65rem 0.85rem; }
+  .inject-preview { margin-top:0.75rem; padding:0.75rem; background:var(--bg-soft); border-radius:2px; border:1px solid var(--border); font-size:0.65rem; color:var(--gray); }
+  .inject-preview-title { font-size:0.54rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gray-lt); margin-bottom:0.4rem; }
+  .inject-preview-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.3rem; }
+  .ipv { display:flex; flex-direction:column; gap:0.08rem; }
+  .ipv-lbl { font-size:0.5rem; color:var(--gray-lt); text-transform:uppercase; }
+  .ipv-val { font-size:0.65rem; color:var(--black-mid); }
+
+  /* ── EMPTY / TOAST ── */
+  .empty-state { padding:2.8rem; text-align:center; color:var(--gray); }
+  .empty-state p { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; opacity:0.55; }
+  .toast { position:fixed; bottom:1.8rem; right:1.8rem; background:#3d1f0d; color:#f5e6d0; padding:0.75rem 1.3rem; border-radius:2px; font-size:0.69rem; letter-spacing:0.04em; border-left:3px solid #d4b896; box-shadow:0 8px 28px rgba(61,31,13,0.25); z-index:999; opacity:0; transform:translateY(8px); transition:all 0.22s ease; pointer-events:none; }
+  .toast.show { opacity:1; transform:translateY(0); }
+
+  /* ── MODE MOBILE FORCÉ ── */
+  /* Classe appliquée sur <body> par le bouton de bascule */
+  body.force-mobile .main        { padding:0.7rem 0.5rem; }
+  body.force-mobile header       { padding:1rem 1rem 0; }
+  body.force-mobile .layout-split { flex-direction:column; }
+  body.force-mobile .sidebar     { width:100%; position:static; }
+  body.force-mobile .sidebar .resume-card { position:static; }
+  body.force-mobile .rec-grid    { grid-template-columns:1fr; padding:0.8rem; }
+  body.force-mobile .lib-grid    { grid-template-columns:1fr; }
+  body.force-mobile .rec-layout  { flex-direction:column; }
+  body.force-mobile .folders-panel { width:100%; border-right:none; border-bottom:1px solid var(--border); }
+  body.force-mobile .header-title h1 { font-size:1.5rem; }
+  body.force-mobile .table-wrapper { font-size:0.6rem; }
+  body.force-mobile .recette-meta { flex-direction:column; gap:0.6rem; }
+  body.force-mobile .meta-field input { min-width:unset; width:100%; }
+  body.force-mobile .panel-header { flex-direction:column; align-items:flex-start; }
+  body.force-mobile .recipes-panel-header { flex-direction:column; gap:0.4rem; }
+  /* Simuler une largeur d'écran mobile */
+  body.force-mobile #viewport-frame {
+    max-width:390px;
+    margin:0 auto;
+    box-shadow:0 0 0 1px var(--border), 0 8px 40px rgba(0,0,0,0.18);
+    border-radius:4px;
+    overflow:hidden;
+    min-height:100vh;
+    background:var(--bg-soft);
+  }
+
+  /* ── BOUTON BASCULE ── */
+  #view-toggle {
+    position:fixed;
+    bottom:1.6rem;
+    left:1.6rem;
+    z-index:500;
+    width:48px; height:48px;
+    background:#3d1f0d;
+    color:#f5e6d0;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 18px rgba(0,0,0,0.28);
+    transition:all 0.2s ease;
+    font-size:1.2rem;
+  }
+  #view-toggle:hover { background:#5c2e10; transform:scale(1.08); }
+  #view-toggle .vt-tooltip {
+    position:absolute;
+    left:58px; bottom:50%;
+    transform:translateY(50%);
+    background:#3d1f0d;
+    color:#f5e6d0;
+    font-family:'DM Mono',monospace;
+    font-size:0.6rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    padding:0.35rem 0.75rem;
+    border-radius:2px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.15s;
+  }
+  #view-toggle:hover .vt-tooltip { opacity:1; }
+  /* Indicateur mode actif */
+  #view-toggle.mobile-active { background:#f5e6d0; color:#3d1f0d; border:2px solid #3d1f0d; }
+  @media print {
+    header { background:white !important; padding-bottom:1rem; }
+    .tabs, .header-actions, .btn, .sidebar { display:none !important; }
+    .tab-panel { display:block !important; }
+    #tab-bibliotheque, #tab-mesrecettes { display:none !important; }
+    .layout-split { display:block !important; }
+    .table-panel { width:100% !important; }
+    td input { border:none !important; background:transparent !important; }
+  }
+  @media (max-width:960px) {
+    .layout-split { flex-direction:column; }
+    .sidebar { width:100%; position:static; }
+    .sidebar .resume-card { position:static; }
+    header { padding:1.4rem 1.4rem 0; }
+    .rec-grid { grid-template-columns:1fr; padding:1rem; }
+  }
+  /* ── MODE TOGGLE (ganache / classique) ── */
+  .mode-bar {
+    display:flex; align-items:center; gap:1.2rem; padding:0.7rem 1.7rem;
+    background:var(--bg-mid); border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .mode-toggle-group { display:flex; align-items:center; gap:0.6rem; }
+  .mode-toggle-label { font-size:0.62rem; color:var(--gray); letter-spacing:0.1em; text-transform:uppercase; }
+  .toggle-switch { position:relative; width:38px; height:20px; display:inline-block; cursor:pointer; }
+  .toggle-switch input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; z-index:2; }
+  .toggle-slider {
+    position:absolute; inset:0; background:var(--border);
+    border-radius:20px; cursor:pointer; transition:background 0.2s;
+  }
+  .toggle-slider::before {
+    content:''; position:absolute; height:14px; width:14px;
+    left:3px; top:3px; background:#fff; border-radius:50%;
+    transition:transform 0.2s;
+  }
+  input:checked + .toggle-slider { background:#3d1f0d; }
+  input:checked + .toggle-slider::before { transform:translateX(18px); }
+  .toggle-mode-badge {
+    font-size:0.62rem; letter-spacing:0.08em; padding:0.2rem 0.7rem;
+    border-radius:20px; font-family:'DM Mono',monospace;
+  }
+  .badge-ganache  { background:#3d1f0d; color:#f5e6d0; }
+  .badge-classique{ background:var(--bg-soft); color:var(--gray); border:1px solid var(--border); }
+
+  /* Calcul proportionnel */
+  .calcul-bar {
+    display:flex; align-items:center; gap:0.8rem; padding:0.6rem 1.7rem;
+    background:var(--ivoire-mid,#f5ede0); border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .calcul-bar label { font-size:0.62rem; color:var(--gray); letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap; }
+  .calcul-bar select {
+    font-family:'DM Mono',monospace; font-size:0.7rem;
+    border:1px solid var(--border); background:#fff;
+    color:var(--black); padding:0.35rem 0.6rem; border-radius:2px;
+    outline:none; cursor:pointer; max-width:200px;
+  }
+  .calcul-bar input[type="number"] {
+    font-family:'DM Mono',monospace; font-size:0.7rem;
+    border:1px solid var(--border); background:#fff;
+    color:var(--black); padding:0.35rem 0.55rem; border-radius:2px;
+    outline:none; width:90px; text-align:center;
+    -moz-appearance:textfield;
+  }
+  .calcul-bar input[type="number"]::-webkit-inner-spin-button,
+  .calcul-bar input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; }
+  .calcul-bar input[type="number"]:focus,
+  .calcul-bar select:focus { border-color:var(--black); }
+  .btn-calcul {
+    font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.1em;
+    text-transform:uppercase; background:#3d1f0d; color:#f5e6d0;
+    border:none; padding:0.38rem 1rem; border-radius:2px; cursor:pointer;
+    transition:background 0.15s; white-space:nowrap;
+  }
+  .btn-calcul:hover { background:#5c2e10; }
+
+  /* Masquage colonnes analytiques en mode classique */
+  body.mode-classique .analytical-col { display:none !important; }
+  body.mode-classique .sidebar        { display:none !important; }
+  body.mode-classique .layout-split   { display:block !important; }
+  body.mode-classique .table-panel    { width:100% !important; }
+  /* Ne pas masquer les champs analytiques dans les modals */
+  body.mode-classique .modal .analytical-col { display:block !important; }
+  body.mode-classique .modal-overlay .ff     { display:flex !important; }
+  /* Masquer aussi les col du colgroup */
+  body.mode-classique col.analytical-col     { display:none !important; }
+  /* En mode classique, le tableau prend toute la largeur */
+  body.mode-classique col.c-nom   { width:200px; }
+  body.mode-classique col.c-masse { width:120px; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  .ingredient-row, .lib-card, .saved-card { animation:fadeIn 0.2s ease; }
+
+  /* ── AUTH BAR ── */
+  .auth-bar {
+    display:flex; align-items:center; gap:0.8rem;
+    padding:0.5rem 1.2rem;
+    background:#2e1608; border-bottom:1px solid rgba(255,255,255,0.08);
+    font-size:0.65rem; color:rgba(255,255,255,0.5);
+    min-height:36px;
+  }
+  .auth-bar .auth-avatar {
+    width:24px; height:24px; border-radius:50%;
+    object-fit:cover; border:1px solid rgba(255,255,255,0.2);
+  }
+  .auth-bar .auth-name { color:rgba(255,255,255,0.85); font-size:0.68rem; }
+  .auth-bar .auth-email { color:rgba(255,255,255,0.4); font-size:0.6rem; }
+  .btn-auth-login {
+    background:#fff; color:#3d1f0d;
+    font-family:'DM Mono',monospace; font-size:0.65rem;
+    letter-spacing:0.08em; padding:0.35rem 0.9rem;
+    border:none; border-radius:2px; cursor:pointer;
+    display:flex; align-items:center; gap:0.5rem;
+    transition:opacity 0.15s; font-weight:500;
+  }
+  .btn-auth-login:hover { opacity:0.88; }
+  .btn-auth-logout {
+    background:transparent; color:rgba(255,255,255,0.45);
+    font-family:'DM Mono',monospace; font-size:0.6rem;
+    letter-spacing:0.08em; padding:0.28rem 0.7rem;
+    border:1px solid rgba(255,255,255,0.18); border-radius:2px;
+    cursor:pointer; transition:all 0.15s; margin-left:auto;
+  }
+  .btn-auth-logout:hover { color:#fff; border-color:rgba(255,255,255,0.45); }
+  .auth-sync-indicator {
+    width:6px; height:6px; border-radius:50%;
+    background:#4caf50; margin-left:0.3rem;
+    animation:pulse 2s infinite;
+  }
+  .auth-sync-indicator.syncing { background:#f59e0b; }
+  .auth-sync-indicator.offline { background:rgba(255,255,255,0.2); animation:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .auth-not-logged {
+    display:flex; align-items:center; gap:0.7rem; width:100%;
+  }
+  .auth-logged {
+    display:flex; align-items:center; gap:0.7rem; width:100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ BARRE AUTH ══ -->
+<div class="auth-bar" id="auth-bar">
+  <div class="auth-not-logged" id="auth-not-logged">
+    <span>Connectez-vous pour sauvegarder vos recettes dans le cloud</span>
+    <button class="btn-auth-login" onclick="window._fb && window._fb.login()">
+      <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Se connecter avec Google
+    </button>
+  </div>
+  <div class="auth-logged" id="auth-logged" style="display:none;">
+    <img class="auth-avatar" id="auth-avatar" src="" alt="">
+    <div>
+      <div class="auth-name" id="auth-name"></div>
+      <div class="auth-email" id="auth-email"></div>
+    </div>
+    <div class="auth-sync-indicator" id="auth-sync" title="Synchronisé"></div>
+    <span id="auth-sync-label" style="font-size:.58rem;color:rgba(255,255,255,0.35);">Synchronisé</span>
+    <button class="btn-auth-logout" onclick="window._fb && window._fb.logout()">Déconnexion</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">
+      <h1>Recettes</h1>
+      <p>Pâtisserie · Chocolaterie · Confiserie</p>
+    </div>
+    <div class="header-actions" id="ha-recette">
+      <button class="btn btn-ghost" onclick="window.print()">Imprimer</button>
+      <button class="btn btn-ghost" onclick="saveCurrentRecette()">Sauvegarder</button>
+      <button class="btn btn-primary" onclick="openModalRecette()">+ Ingrédient</button>
+    </div>
+    <div class="header-actions" id="ha-biblio" style="display:none">
+      <button class="btn btn-primary" onclick="openModalBiblio()">+ Nouvel Ingrédient</button>
+    </div>
+    <div class="header-actions" id="ha-mesrecettes" style="display:none"></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-btn-recette"      onclick="switchTab('recette')">Recette en cours</button>
+    <button class="tab-btn"        id="tab-btn-bibliotheque" onclick="switchTab('bibliotheque')">Bibliothèque<span class="tab-badge" id="biblio-count">0</span></button>
+    <button class="tab-btn"        id="tab-btn-mesrecettes"  onclick="switchTab('mesrecettes')">Mes Recettes<span class="tab-badge" id="saved-count">0</span></button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ══ ONGLET RECETTE ══ -->
+  <div class="tab-panel active" id="tab-recette">
+    <div class="layout-split">
+      <div class="table-panel">
+        <div class="panel-card">
+          <div class="panel-header"><h2>Informations Recette</h2></div>
+
+          <div class="mode-bar">
+            <div class="mode-toggle-group">
+              <button id="btn-ganache" onclick="switchMode(true)"
+                style="font-family:'DM Mono',monospace;font-size:.68rem;padding:.4rem 1rem;border-radius:2px;cursor:pointer;letter-spacing:.06em;background:#3d1f0d;color:#f5e6d0;border:2px solid #3d1f0d;transition:all .18s;">
+                🍫 Ganache
+              </button>
+              <button id="btn-classique" onclick="switchMode(false)"
+                style="font-family:'DM Mono',monospace;font-size:.68rem;padding:.4rem 1rem;border-radius:2px;cursor:pointer;letter-spacing:.06em;background:transparent;color:var(--gray);border:2px solid var(--border);transition:all .18s;">
+                Recette classique
+              </button>
+            </div>
+            <span style="font-size:0.6rem;color:var(--gray-lt);margin-left:1rem;" id="mode-desc">Analyse complète — extrait sec, matières grasses, équilibrage</span>
+          </div>
+
+          <!-- Barre calcul proportionnel -->
+          <div class="calcul-bar" id="calcul-bar">
+            <label>Calibrer sur</label>
+            <select id="calcul-base" onchange="updateCalculBar()">
+              <option value="__total__">Masse totale de la recette</option>
+            </select>
+            <label style="margin-left:0.4rem;">→</label>
+            <input type="number" id="calcul-cible" placeholder="ex: 2000" min="0.01" step="0.01">
+            <label>g</label>
+            <button class="btn-calcul" onclick="appliquerCalibrage()">⇄ Recalculer</button>
+            <span style="font-size:0.6rem;color:var(--gray-lt);margin-left:0.5rem;">Les masses de tous les ingrédients seront recalculées proportionnellement.</span>
+          </div>
+
+          <div class="recette-meta">
+            <div class="meta-field"><label>Nom</label><input type="text" id="meta-nom" placeholder="Ganache Caramel Fleur de Sel" oninput="saveData()"></div>
+            <div class="meta-field"><label>Auteur</label><input type="text" id="meta-auteur" placeholder="Nom" oninput="saveData()"></div>
+            <div class="meta-field"><label>Date</label><input type="date" id="meta-date" oninput="saveData()"></div>
+            <div class="meta-field"><label>Masse cible (g)</label><input type="number" id="meta-masse" placeholder="1000" oninput="saveData()"></div>
+            <div class="meta-field"><label>Notes</label><input type="text" id="meta-notes" placeholder="Observations…" style="min-width:260px" oninput="saveData()"></div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <colgroup>
+                <col class="c-nom">
+                <col class="c-masse">
+                <!-- Eau -->     <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- B.Cacao --> <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- C.Dégr. --> <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- MG Lait. --> <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- MG Tot. --> <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- M.Sucr. --> <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <!-- P.Sucrant --> <col class="c-ps analytical-col">
+                <!-- EST -->     <col class="c-pct analytical-col"><col class="c-g analytical-col">
+                <col class="c-act">
+              </colgroup>
+              <thead>
+                <tr class="head1">
+                  <th class="th-nom">Ingrédient</th>
+                  <th class="th-masse">Masse (g)</th>
+                  <th colspan="2" class="analytical-col">Eau</th>
+                  <th colspan="2" class="analytical-col">Beurre Cacao</th>
+                  <th colspan="2" class="analytical-col">Cacao Dégr.</th>
+                  <th colspan="2" class="analytical-col">MG Laitière</th>
+                  <th colspan="2" class="analytical-col">MG Totale</th>
+                  <th colspan="2" class="analytical-col">Mat. Sucrante</th>
+                  <th class="analytical-col">P. Sucrant</th>
+                  <th colspan="2" class="analytical-col">EST</th>
+                  <th class="th-act"></th>
+                </tr>
+                <tr class="head2">
+                  <th class="sep-right" colspan="2"></th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th class="sep-right analytical-col"></th>
+                  <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+              <tfoot id="table-foot"></tfoot>
+            </table>
+            <div id="empty-state" class="empty-state">
+              <p>Aucun ingrédient — saisissez manuellement ou ajoutez depuis la bibliothèque.</p>
+            </div>
+          </div>
+
+          <div style="padding:.9rem 1.7rem; border-top:1px dashed var(--border); display:flex; gap:.55rem; flex-wrap:wrap;">
+            <button class="btn btn-ghost-dark btn-sm" onclick="openModalRecette()">+ Saisir manuellement</button>
+            <button class="btn btn-ghost-dark btn-sm" onclick="switchTab('bibliotheque')">📚 Depuis la bibliothèque</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="resume-card">
+          <h3>Résumé Analytique</h3>
+          <div class="resume-item"><span class="resume-label">Masse totale</span><span class="resume-value hl" id="r-masse">—</span></div>
+          <div class="resume-item"><span class="resume-label">Eau</span><span class="resume-value" id="r-eau">—</span></div>
+          <div class="resume-item"><span class="resume-label">Beurre de cacao</span><span class="resume-value" id="r-bc">—</span></div>
+          <div class="resume-item"><span class="resume-label">Cacao dégraissé</span><span class="resume-value" id="r-cd">—</span></div>
+          <div class="resume-item"><span class="resume-label">MG laitière</span><span class="resume-value" id="r-mgl">—</span></div>
+          <div class="resume-item"><span class="resume-label">MG totale</span><span class="resume-value" id="r-mgt">—</span></div>
+          <div class="resume-item"><span class="resume-label">Matière sucrante</span><span class="resume-value" id="r-ms">—</span></div>
+          <div class="resume-item"><span class="resume-label">Pouvoir sucrant Σ</span><span class="resume-value" id="r-ps">—</span></div>
+          <div class="resume-item"><span class="resume-label">EST</span><span class="resume-value" id="r-est">—</span></div>
+          <div class="gauge">
+            <div class="g-label">% masse totale</div>
+            <div id="gauges"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET BIBLIOTHÈQUE ══ -->
+  <div class="tab-panel" id="tab-bibliotheque">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2>Bibliothèque d'Ingrédients</h2>
+          <p>Caractéristiques saisies en % de composition. La conversion en grammes se calcule automatiquement selon la masse utilisée.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModalBiblio()">+ Nouvel Ingrédient</button>
+      </div>
+      <div class="lib-toolbar">
+        <input type="text" class="search-input" id="lib-search" placeholder="Rechercher…" oninput="renderBiblio()">
+        <select class="cat-filter" id="lib-cat-filter" onchange="renderBiblio()"><option value="">Toutes catégories</option></select>
+        <span style="font-size:.61rem; color:var(--gray); margin-left:auto" id="lib-count-label"></span>
+      </div>
+      <div class="lib-grid" id="library-grid"></div>
+      <div id="lib-empty" class="lib-empty" style="display:none"><p>Aucun ingrédient dans la bibliothèque.</p></div>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET MES RECETTES ══ -->
+  <div class="tab-panel" id="tab-mesrecettes">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2>Mes Recettes</h2>
+          <p>Organisez vos recettes par dossier. Cliquez sur une recette pour la charger.</p>
+        </div>
+      </div>
+      <div class="rec-layout">
+        <!-- Panneau dossiers -->
+        <div class="folders-panel">
+          <div class="folders-title">
+            <span>Dossiers</span>
+            <button onclick="openModalFolder(null)" title="Nouveau dossier racine">＋</button>
+          </div>
+          <div class="folder-breadcrumb" id="folder-breadcrumb"></div>
+          <div id="folders-list"></div>
+        </div>
+        <!-- Panneau recettes -->
+        <div class="recipes-panel">
+          <div class="recipes-panel-header">
+            <span class="recipes-panel-title" id="recipes-panel-title">Toutes les recettes</span>
+            <button class="btn btn-ghost-dark btn-sm" onclick="openModalFolder()" style="font-size:.6rem">+ Nouveau dossier</button>
+          </div>
+          <div id="recettes-grid" class="rec-grid"></div>
+          <div id="recettes-empty" class="rec-empty" style="display:none">
+            <p>Aucune recette dans ce dossier.</p>
+            <small>Sauvegardez une recette depuis l'onglet « Recette en cours ».</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL RECETTE ══ -->
+<div class="modal-overlay" id="modal-recette" onclick="closeModalOutside(event,'modal-recette')">
+  <div class="modal">
+    <h3 id="modal-r-title">Ingrédient Recette</h3>
+    <p class="modal-sub" id="modal-r-sub">Les caractéristiques sont saisies en % de la masse de l'ingrédient</p>
+    <div class="form-grid">
+      <div class="ff full"><label>Nom de l'ingrédient</label><input type="text" id="r-f-nom" placeholder="Ex: Crème 35%"></div>
+      <div class="ff"><label>Masse (g)</label><input type="number" id="r-f-masse" placeholder="0" min="0" step="0.01" oninput="updateModalPreview()"></div>
+      <div class="ff"><label>Eau (%)</label><input type="number" id="r-f-eau" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-eau"></span></div>
+      <div class="ff"><label>Beurre de Cacao (%)</label><input type="number" id="r-f-bc" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-bc"></span></div>
+      <div class="ff"><label>Cacao Dégraissé (%)</label><input type="number" id="r-f-cd" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-cd"></span></div>
+      <div class="ff"><label>MG Laitière (%)</label><input type="number" id="r-f-mgl" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-mgl"></span></div>
+      <div class="ff"><label>MG Totale (%)</label><input type="number" id="r-f-mgt" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-mgt"></span></div>
+      <div class="ff"><label>Matière Sucrante (%)</label><input type="number" id="r-f-ms" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-ms"></span></div>
+      <div class="ff"><label>Pouvoir Sucrant</label><input type="number" id="r-f-ps" placeholder="0" min="0" step="0.01"></div>
+      <div class="ff"><label>EST (%)</label><input type="number" id="r-f-est" placeholder="0" min="0" max="100" step="0.01" oninput="updateModalPreview()"><span class="ff-hint" id="r-h-est"></span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-recette')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveIngredientRecette()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL BIBLIOTHÈQUE ══ -->
+<div class="modal-overlay" id="modal-biblio" onclick="closeModalOutside(event,'modal-biblio')">
+  <div class="modal">
+    <h3 id="modal-b-title">Nouvel Ingrédient Bibliothèque</h3>
+    <p class="modal-sub">Saisir les caractéristiques en % de composition de l'ingrédient</p>
+    <div class="form-grid">
+      <div class="ff full"><label>Nom</label><input type="text" id="b-f-nom" placeholder="Ex: Chocolat Noir 70%"></div>
+      <div class="ff full"><label>Catégorie (optionnel)</label><input type="text" id="b-f-cat" placeholder="Ex: Chocolat, Produit laitier, Sucre…" list="cat-datalist"><datalist id="cat-datalist"></datalist></div>
+      <div class="ff"><label>Eau (%)</label><input type="number" id="b-f-eau" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>Beurre de Cacao (%)</label><input type="number" id="b-f-bc" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>Cacao Dégraissé (%)</label><input type="number" id="b-f-cd" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>MG Laitière (%)</label><input type="number" id="b-f-mgl" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>MG Totale (%)</label><input type="number" id="b-f-mgt" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>Matière Sucrante (%)</label><input type="number" id="b-f-ms" placeholder="0" min="0" max="100" step="0.01"></div>
+      <div class="ff"><label>Pouvoir Sucrant</label><input type="number" id="b-f-ps" placeholder="0" min="0" step="0.01"></div>
+      <div class="ff"><label>EST (%)</label><input type="number" id="b-f-est" placeholder="0" min="0" max="100" step="0.01"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-biblio')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveIngredientBiblio()">Enregistrer dans la bibliothèque</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL INJECTION ══ -->
+<div class="modal-overlay" id="modal-inject" onclick="closeModalOutside(event,'modal-inject')">
+  <div class="modal inject-modal">
+    <h3 id="inject-nom">—</h3>
+    <p class="modal-sub">Masse à utiliser — les grammes seront calculés automatiquement</p>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="ff">
+        <label>Masse (g)</label>
+        <input type="number" id="inject-masse" placeholder="100" min="0.01" step="0.01" oninput="updateInjectPreview()">
+      </div>
+    </div>
+    <div id="inject-preview" class="inject-preview" style="display:none">
+      <div class="inject-preview-title">Aperçu des grammes calculés</div>
+      <div class="inject-preview-grid" id="inject-preview-grid"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-inject')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmInject()">Ajouter à la recette →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL SAUVEGARDE ══ -->
+<div class="modal-overlay" id="modal-save" onclick="closeModalOutside(event,'modal-save')">
+  <div class="modal" style="width:420px;">
+    <h3>Sauvegarder la recette</h3>
+    <p class="modal-sub">Accessible dans « Mes Recettes » à tout moment.</p>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="ff"><label>Nom</label><input type="text" id="save-nom" placeholder="Ex: Ganache Caramel"></div>
+      <div class="ff">
+        <label>Dossier</label>
+        <select id="save-folder" style="font-family:'DM Mono',monospace;font-size:0.76rem;border:1px solid var(--border);background:var(--bg-soft);color:var(--black);padding:0.48rem 0.65rem;border-radius:2px;outline:none;">
+          <option value="">— Aucun dossier —</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-save')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmSave()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL NOUVEAU DOSSIER ══ -->
+<div class="modal-overlay" id="modal-folder" onclick="closeModalOutside(event,'modal-folder')">
+  <div class="modal" style="width:380px;">
+    <h3 id="modal-folder-title">Nouveau dossier</h3>
+    <p class="modal-sub">Les recettes peuvent être organisées par type, saison, client…</p>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="ff"><label>Nom du dossier</label><input type="text" id="folder-nom" placeholder="Ex: Ganaches lactées, Noël 2026…"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-folder')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmFolder()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DÉPLACER RECETTE ══ -->
+<div class="modal-overlay" id="modal-move" onclick="closeModalOutside(event,'modal-move')">
+  <div class="modal" style="width:380px;">
+    <h3>Déplacer la recette</h3>
+    <p class="modal-sub" id="modal-move-sub">Choisissez le dossier de destination</p>
+    <div class="folder-pick-list" id="folder-pick-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-dark" onclick="closeModal('modal-move')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmMove()">Déplacer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ MODAL CONFIRMATION ══ -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:400px;border-top:3px solid #c0132a;">
+    <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:0.9rem;">
+      <div style="width:36px;height:36px;border-radius:50%;background:rgba(192,19,42,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">⚠️</div>
+      <h3 id="confirm-title" style="margin:0;font-size:1.15rem;">Confirmer la suppression</h3>
+    </div>
+    <p id="confirm-msg" class="modal-sub" style="font-size:0.72rem;line-height:1.6;margin-bottom:0;color:var(--black-mid);"></p>
+    <div id="confirm-detail" style="margin-top:0.75rem;padding:0.65rem 0.9rem;background:var(--bg-soft);border-radius:2px;border-left:3px solid #c0132a;font-size:0.68rem;color:var(--gray);display:none;"></div>
+    <div class="modal-actions" style="margin-top:1.3rem;">
+      <button class="btn btn-ghost-dark" onclick="closeConfirm()">Annuler</button>
+      <button class="btn" id="confirm-ok-btn" style="background:#c0132a;color:#fff;border:none;" onclick="executeConfirm()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOUTON BASCULE DESKTOP / MOBILE ══ -->
+<button id="view-toggle" onclick="toggleViewMode()" title="Changer l'affichage">
+  <span id="vt-icon">📱</span>
+  <span class="vt-tooltip" id="vt-tooltip">Vue mobile</span>
+</button>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// MODÈLE DE DONNÉES
+// Les caractéristiques (eau, bc, cd, mgl, mgt, ms, est)
+// sont stockées en POURCENTAGE de la masse de l'ingrédient.
+// Le pouvoir sucrant (ps) est un index sans unité.
+// Les grammes sont TOUJOURS calculés à la volée : g = masse × % / 100
+// ═══════════════════════════════════════════════════════════
+let ingredients   = [];
+let biblio        = [];
+let savedRecettes = [];
+let editingRecetteId  = null;
+let editingBiblioId   = null;
+let injectingBiblioId = null;
+
+const CHARS = ['eau','bc','cd','mgl','mgt','ms','est']; // clés des 7 caractéristiques
+const CHAR_LABELS = { eau:'Eau', bc:'B.Cacao', cd:'C.Dégr.', mgl:'MG Lait.', mgt:'MG Tot.', ms:'M.Sucr.', est:'EST' };
+
+// Valeurs cibles sur la RECETTE TOTALE (% masse totale recette)
+const RECOS = {
+  eau: { type:'max', seuil:25, label:'max 25%' },
+  bc:  { type:'min', seuil:17, label:'min 17%' },
+  ms:  { type:'min', seuil:25, label:'min 25%' },
+  est: { type:'min', seuil:75, label:'min 75%' },
+};
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// Calcule les grammes d'une caractéristique pour un ingrédient donné
+function grammesChar(ing, key) {
+  const m   = parseFloat(ing.masse) || 0;
+  const pct = parseFloat(ing[key])  || 0;
+  return m * pct / 100;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ONGLETS
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  ['recette','bibliotheque','mesrecettes'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tab-btn-'+t).classList.toggle('active', t===tab);
+  });
+  document.getElementById('ha-recette').style.display     = tab==='recette'      ? 'flex' : 'none';
+  document.getElementById('ha-biblio').style.display      = tab==='bibliotheque' ? 'flex' : 'none';
+  document.getElementById('ha-mesrecettes').style.display = tab==='mesrecettes'  ? 'flex' : 'none';
+  if (tab==='recette')      render();
+  if (tab==='bibliotheque') renderBiblio();
+  if (tab==='mesrecettes')  renderMesRecettes();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOTAUX RECETTE
+// ═══════════════════════════════════════════════════════════
+function totaux() {
+  const tot = { masse:0, eau:0, bc:0, cd:0, mgl:0, mgt:0, ms:0, est:0, ps:0 };
+  for (const ing of ingredients) {
+    tot.masse += parseFloat(ing.masse) || 0;
+    for (const k of CHARS) tot[k] += grammesChar(ing, k);
+    tot.ps += parseFloat(ing.ps) || 0;
+  }
+  return tot;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER RECETTE
+// ═══════════════════════════════════════════════════════════
+function render() {
+  const tbody = document.getElementById('table-body');
+  const tfoot = document.getElementById('table-foot');
+  const empty = document.getElementById('empty-state');
+
+  if (ingredients.length === 0) {
+    tbody.innerHTML = '';
+    tfoot.innerHTML = '';
+    empty.style.display = 'block';
+    renderSidebar({ masse:0, eau:0, bc:0, cd:0, mgl:0, mgt:0, ms:0, est:0, ps:0 });
+    updateCalculBar();
+    return;
+  }
+  empty.style.display = 'none';
+
+  const tot = totaux();
+  const m   = tot.masse;
+
+  // ── MODE CLASSIQUE — 3 colonnes : Ingrédient | Masse | % ──
+  if (!modeGanache) {
+    tbody.innerHTML = ingredients.map((ing, idx) => {
+      const masse = parseFloat(ing.masse)||0;
+      const pct   = m > 0 ? (masse/m*100).toFixed(1)+'%' : '—';
+      const rowBg = idx%2===0 ? '' : 'background:#fdf1e5;';
+      return `<tr class="ingredient-row" style="${rowBg}">
+        <td class="td-nom"><input type="text" value="${esc(ing.nom)}" onchange="updateField('${ing.id}','nom',this.value)"></td>
+        <td class="td-masse"><input type="number" value="${ing.masse||''}" onchange="updateField('${ing.id}','masse',this.value)" min="0" step="0.01"></td>
+        <td style="text-align:center;font-size:.68rem;color:var(--gray);font-variant-numeric:tabular-nums;border-right:2px solid var(--border);">${pct}</td>
+        <td class="td-act">
+          <button class="btn btn-danger btn-sm" onclick="editIngredientRecette('${ing.id}')" title="Modifier" style="margin-right:2px">✎</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteIngredient('${ing.id}')" title="Supprimer">✕</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    tfoot.innerHTML = `
+      <tr class="total-row">
+        <td class="td-nom">Total</td>
+        <td class="td-masse" style="text-align:center">${m>0?Math.ceil(m):'—'}</td>
+        <td style="text-align:center;font-size:.68rem;font-weight:600;color:var(--black);border-right:2px solid var(--border);">100%</td>
+        <td class="td-act"></td>
+      </tr>`;
+
+    // Thead simplifié en mode classique
+    document.querySelector('thead tr.head1').innerHTML = `
+      <th class="th-nom">Ingrédient</th>
+      <th class="th-masse">Masse (g)</th>
+      <th style="text-align:center;background:#3d1f0d;color:#f5e6d0;font-weight:300;font-size:.6rem;letter-spacing:.06em;border-right:2px solid var(--border);">% recette</th>
+      <th class="th-act"></th>`;
+    document.querySelector('thead tr.head2').innerHTML = '';
+
+    renderSidebar(tot);
+    updateCalculBar();
+    saveData();
+    return;
+  }
+
+  // ── MODE GANACHE — tableau complet ────────────────────────
+  // Restaurer l'en-tête complet si on revient du mode classique
+  document.querySelector('thead tr.head1').innerHTML = `
+    <th class="th-nom">Ingrédient</th>
+    <th class="th-masse">Masse (g)</th>
+    <th colspan="2" class="analytical-col">Eau</th>
+    <th colspan="2" class="analytical-col">Beurre Cacao</th>
+    <th colspan="2" class="analytical-col">Cacao Dégr.</th>
+    <th colspan="2" class="analytical-col">MG Laitière</th>
+    <th colspan="2" class="analytical-col">MG Totale</th>
+    <th colspan="2" class="analytical-col">Mat. Sucrante</th>
+    <th class="analytical-col">P. Sucrant</th>
+    <th colspan="2" class="analytical-col">EST</th>
+    <th class="th-act"></th>`;
+  document.querySelector('thead tr.head2').innerHTML = `
+    <th class="sep-right" colspan="2"></th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th class="sep-right analytical-col"></th>
+    <th class="analytical-col">%</th><th class="sep-right analytical-col">g</th>
+    <th></th>`;
+
+  function pairCells(ing, key, isLast) {
+    const pct = parseFloat(ing[key]) || 0;
+    const g   = grammesChar(ing, key);
+    const gClass = isLast ? 'td-g last-g' : 'td-g';
+    if (pct === 0) {
+      return `<td class="td-pct v-zero">—</td><td class="${gClass} v-zero">—</td>`;
+    }
+    return `<td class="td-pct">${pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)}%</td>`
+         + `<td class="${gClass}">${Math.ceil(g)}</td>`;
+  }
+
+  tbody.innerHTML = ingredients.map((ing, idx) => {
+    const psVal = parseFloat(ing.ps) || 0;
+    const rowBg = idx%2===0 ? "" : "background:#fdf1e5;";
+    return `<tr class="ingredient-row" style="${rowBg}">
+      <td class="td-nom"><input type="text" value="${esc(ing.nom)}" onchange="updateField('${ing.id}','nom',this.value)"></td>
+      <td class="td-masse"><input type="number" value="${ing.masse||''}" onchange="updateField('${ing.id}','masse',this.value)" min="0" step="0.01"></td>
+      ${pairCells(ing,'eau')}
+      ${pairCells(ing,'bc')}
+      ${pairCells(ing,'cd')}
+      ${pairCells(ing,'mgl')}
+      ${pairCells(ing,'mgt')}
+      ${pairCells(ing,'ms',true)}
+      <td class="td-ps">${psVal>0 ? (psVal%1===0?psVal.toFixed(0):psVal.toFixed(1)) : '—'}</td>
+      ${pairCells(ing,'est')}
+      <td class="td-act">
+        <button class="btn btn-danger btn-sm" onclick="editIngredientRecette('${ing.id}')" title="Modifier" style="margin-right:2px">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteIngredient('${ing.id}')" title="Supprimer">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const fmtG   = v => v > 0 ? Math.ceil(v) : '—';
+  const fmtPct = v => m > 0 ? (v/m*100).toFixed(1)+'%' : '—';
+  const pctNum = k => m > 0 ? tot[k]/m*100 : null;
+
+  function totalPair(k) {
+    const bdr = 'border-right:2px solid var(--border)';
+    const g   = tot[k];
+    const gv  = fmtG(g);
+    if (g <= 0) return `<td colspan="2" class="analytical-col" style="text-align:center;font-size:.65rem;color:#ccc;${bdr}">—</td>`;
+    return `<td colspan="2" class="analytical-col" style="text-align:center;font-size:.65rem;font-variant-numeric:tabular-nums;${bdr}">
+      <span style="color:var(--black-mid)">${gv} g</span></td>`;
+  }
+  function pctPair(k) {
+    const bdr = 'border-right:2px solid var(--border)';
+    const p   = m > 0 ? tot[k]/m*100 : 0;
+    if (p <= 0) return `<td colspan="2" class="analytical-col" style="text-align:center;font-size:.65rem;color:#ccc;${bdr}">—</td>`;
+    return `<td colspan="2" class="analytical-col" style="text-align:center;font-size:.65rem;color:var(--black-mid);${bdr}">${p.toFixed(1)}%</td>`;
+  }
+  function recoPair(key) {
+    const bdr = 'border-right:2px solid var(--border)';
+    const r = RECOS[key];
+    if (!r) return `<td colspan="2" class="analytical-col" style="text-align:center;color:#bbb;${bdr}">—</td>`;
+    const p = pctNum(key);
+    if (p === null) return `<td colspan="2" class="analytical-col" style="text-align:center;color:#bbb;${bdr}">—</td>`;
+    const ok  = r.type==='max' ? p<=r.seuil : p>=r.seuil;
+    const cls = ok ? 'reco-ok' : 'reco-warn';
+    return `<td colspan="2" class="analytical-col ${cls}" style="text-align:center;${bdr}">${ok?'✓':'✗'}<span class="reco-seuil">${r.label}</span></td>`;
+  }
+  function naReco() {
+    return `<td colspan="2" class="analytical-col" style="text-align:center;color:#bbb;border-right:2px solid var(--border)">—</td>`;
+  }
+
+  tfoot.innerHTML = `
+    <tr class="total-row">
+      <td class="td-nom">Total</td>
+      <td class="td-masse" style="text-align:center">${m>0?Math.ceil(m):'—'}</td>
+      ${totalPair('eau')}${totalPair('bc')}${totalPair('cd')}${totalPair('mgl')}${totalPair('mgt')}${totalPair('ms')}
+      <td class="td-ps analytical-col">${tot.ps>0?tot.ps.toFixed(1):'—'}</td>
+      ${totalPair('est')}
+      <td class="td-act"></td>
+    </tr>
+    <tr class="pct-row">
+      <td class="td-nom">% / Masse totale</td>
+      <td class="td-masse" style="text-align:center">100%</td>
+      ${pctPair('eau')}${pctPair('bc')}${pctPair('cd')}${pctPair('mgl')}${pctPair('mgt')}${pctPair('ms')}
+      <td class="td-ps analytical-col" style="color:var(--gray-lt)">—</td>
+      ${pctPair('est')}
+      <td class="td-act"></td>
+    </tr>
+    <tr class="reco-row">
+      <td class="td-nom">Valeurs cibles</td>
+      <td class="td-masse reco-na">—</td>
+      ${recoPair('eau')}${recoPair('bc')}${naReco()}${naReco()}${naReco()}${recoPair('ms')}
+      <td class="td-ps analytical-col reco-na">—</td>
+      ${recoPair('est')}
+      <td class="td-act"></td>
+    </tr>`;
+
+  renderSidebar(tot);
+  updateCalculBar();
+  saveData();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════
+function renderSidebar(tot) {
+  const m   = tot.masse;
+  const pct = v => m > 0 ? (v/m*100).toFixed(1)+'%' : '—';
+  const gv  = v => v > 0 ? v.toFixed(2)+' g' : '—';
+  document.getElementById('r-masse').textContent = m>0 ? m.toFixed(2)+' g' : '—';
+  document.getElementById('r-eau').textContent   = m>0 ? `${gv(tot.eau)} · ${pct(tot.eau)}` : '—';
+  document.getElementById('r-bc').textContent    = m>0 ? `${gv(tot.bc)} · ${pct(tot.bc)}`   : '—';
+  document.getElementById('r-cd').textContent    = m>0 ? `${gv(tot.cd)} · ${pct(tot.cd)}`   : '—';
+  document.getElementById('r-mgl').textContent   = m>0 ? `${gv(tot.mgl)} · ${pct(tot.mgl)}` : '—';
+  document.getElementById('r-mgt').textContent   = m>0 ? `${gv(tot.mgt)} · ${pct(tot.mgt)}` : '—';
+  document.getElementById('r-ms').textContent    = m>0 ? `${gv(tot.ms)} · ${pct(tot.ms)}`   : '—';
+  document.getElementById('r-ps').textContent    = tot.ps>0 ? tot.ps.toFixed(2) : '—';
+  document.getElementById('r-est').textContent   = m>0 ? `${gv(tot.est)} · ${pct(tot.est)}` : '—';
+
+  const gEl = document.getElementById('gauges');
+  gEl.innerHTML = '';
+  if (m<=0) return;
+  [
+    {label:'Eau',          val:tot.eau, color:'#c49060'},
+    {label:'Beurre cacao', val:tot.bc,  color:'#c49060'},
+    {label:'Cacao dégr.',  val:tot.cd,  color:'#c49060'},
+    {label:'MG totale',    val:tot.mgt, color:'#c49060'},
+    {label:'Mat. sucrante',val:tot.ms,  color:'#c49060'},
+    {label:'EST',          val:tot.est, color:'#c49060'},
+  ].forEach(({label,val,color}) => {
+    const p = Math.min(100, val/m*100);
+    gEl.innerHTML += `<div class="g-item">
+      <div class="g-item-lbl"><span>${label}</span><span>${p.toFixed(1)}%</span></div>
+      <div class="g-bar-wrap"><div class="g-bar" style="width:${p}%;background:${color}"></div></div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// BIBLIOTHÈQUE
+// ═══════════════════════════════════════════════════════════
+function renderBiblio() {
+  const grid     = document.getElementById('library-grid');
+  const libEmpty = document.getElementById('lib-empty');
+  const search   = (document.getElementById('lib-search').value||'').toLowerCase().trim();
+  const catF     = document.getElementById('lib-cat-filter').value;
+
+  document.getElementById('biblio-count').textContent = biblio.length;
+
+  const cats = [...new Set(biblio.map(b=>b.categorie).filter(Boolean))].sort();
+  const sel  = document.getElementById('lib-cat-filter');
+  const cur  = sel.value;
+  sel.innerHTML = '<option value="">Toutes catégories</option>' +
+    cats.map(c=>`<option value="${esc(c)}"${cur===c?' selected':''}>${esc(c)}</option>`).join('');
+  document.getElementById('cat-datalist').innerHTML = cats.map(c=>`<option value="${esc(c)}">`).join('');
+
+  const filtered = biblio.filter(b =>
+    (!search || b.nom.toLowerCase().includes(search)) && (!catF || b.categorie===catF)
+  );
+
+  document.getElementById('lib-count-label').textContent =
+    filtered.length===biblio.length
+      ? `${biblio.length} ingrédient${biblio.length>1?'s':''}`
+      : `${filtered.length} / ${biblio.length}`;
+
+  if (filtered.length===0) { grid.innerHTML=''; libEmpty.style.display='block'; return; }
+  libEmpty.style.display = 'none';
+
+  const vp = v => { const n=parseFloat(v)||0; return n>0 ? `${n.toFixed(1)}%` : '—'; };
+
+  grid.innerHTML = filtered.map(b => `
+    <div class="lib-card">
+      <div class="lib-card-header">
+        <div class="lib-card-name">${esc(b.nom)}</div>
+        ${b.categorie ? `<div class="lib-card-cat">${esc(b.categorie)}</div>` : ''}
+      </div>
+      <div class="lib-vals">
+        ${[['Eau',b.eau],['B. Cacao',b.bc],['C. Dégr.',b.cd],['MG Lait.',b.mgl],
+           ['MG Tot.',b.mgt],['M. Sucr.',b.ms],['P. Sucr.',b.ps],['EST',b.est]]
+          .map(([l,v])=>`<div class="lv">
+            <span class="lv-lbl">${l}</span>
+            <span class="lv-num ${!(parseFloat(v)||0)?'empty':''}">${vp(v)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="lib-card-actions">
+        <button class="btn btn-inject" onclick="openInjectModal('${b.id}')">+ Ajouter à la recette</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost-dark btn-sm" onclick="editIngredientBiblio('${b.id}')" title="Modifier">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFromBiblio('${b.id}')" title="Supprimer">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MES RECETTES — DOSSIERS HIÉRARCHIQUES
+// Structure : folders = [{id, nom, parentId}]
+// parentId = null → dossier racine
+// parentId = 'xyz' → sous-dossier de 'xyz'
+// Navigation : currentFolderView = id du dossier affiché dans le panneau
+// activeFolderId = dossier sélectionné (filtre les recettes)
+// ═══════════════════════════════════════════════════════════
+let folders = [];
+let activeFolderId   = '__all__';
+let currentFolderView = null; // null = vue racine
+let movingRecetteId  = null;
+let editingFolderId  = null;
+let newSubParentId   = null;  // parentId lors de la création d'un sous-dossier
+
+// Retourne le chemin complet d'un dossier sous forme de [{id,nom}]
+function folderPath(id) {
+  const path = [];
+  let cur = id;
+  while (cur) {
+    const f = folders.find(f=>f.id===cur);
+    if (!f) break;
+    path.unshift(f);
+    cur = f.parentId || null;
+  }
+  return path;
+}
+
+// Nombre de recettes dans un dossier + tous ses sous-dossiers
+function recettesInTree(folderId) {
+  const children = folders.filter(f=>f.parentId===folderId).map(f=>f.id);
+  let count = savedRecettes.filter(r=>r.folderId===folderId).length;
+  children.forEach(cid => count += recettesInTree(cid));
+  return count;
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('folder-breadcrumb');
+  if (!currentFolderView) {
+    bc.innerHTML = '<span class="folder-breadcrumb-item current">Racine</span>';
+    return;
+  }
+  const path = folderPath(currentFolderView);
+  const items = [
+    `<span class="folder-breadcrumb-item" onclick="navigateToFolder(null)">Racine</span>`
+  ];
+  path.forEach((f, i) => {
+    items.push('<span class="folder-breadcrumb-sep">›</span>');
+    if (i === path.length - 1) {
+      items.push(`<span class="folder-breadcrumb-item current">${esc(f.nom)}</span>`);
+    } else {
+      items.push(`<span class="folder-breadcrumb-item" onclick="navigateToFolder('${f.id}')">${esc(f.nom)}</span>`);
+    }
+  });
+  bc.innerHTML = items.join('');
+}
+
+function navigateToFolder(id) {
+  currentFolderView = id;
+  renderFolders();
+}
+
+function renderFolders() {
+  renderBreadcrumb();
+  const list = document.getElementById('folders-list');
+
+  // Dossiers visibles = enfants directs de currentFolderView
+  const visibleFolders = folders.filter(f => (f.parentId||null) === currentFolderView);
+
+  // Éléments fixes en tête (seulement à la racine)
+  let fixedItems = '';
+  if (!currentFolderView) {
+    const total = savedRecettes.length;
+    const sans  = savedRecettes.filter(r=>!r.folderId).length;
+    fixedItems = `
+      <div class="folder-item${activeFolderId==='__all__'?' active':''}" onclick="selectFolder('__all__')">
+        <span class="folder-icon">📋</span>
+        <span class="folder-name">Toutes les recettes</span>
+        <span class="folder-count">${total}</span>
+      </div>
+      <div class="folder-item${activeFolderId==='__none__'?' active':''}" onclick="selectFolder('__none__')">
+        <span class="folder-icon">📄</span>
+        <span class="folder-name">Sans dossier</span>
+        <span class="folder-count">${sans}</span>
+      </div>`;
+  } else {
+    // Bouton "remonter"
+    const parent = folders.find(f=>f.id===currentFolderView);
+    const upId   = parent?.parentId || null;
+    fixedItems = `
+      <div class="folder-item" onclick="navigateToFolder(${upId?`'${upId}'`:'null'})" style="color:var(--gray);font-style:italic;">
+        <span class="folder-icon">↑</span>
+        <span class="folder-name">Remonter</span>
+      </div>
+      <div class="folder-item${activeFolderId===currentFolderView?' active':''}" onclick="selectFolder('${currentFolderView}')">
+        <span class="folder-icon">📂</span>
+        <span class="folder-name">${esc(parent?.nom||'Dossier')}</span>
+        <span class="folder-count">${savedRecettes.filter(r=>r.folderId===currentFolderView).length}</span>
+      </div>`;
+  }
+
+  const folderItems = visibleFolders.map(f => {
+    const count    = recettesInTree(f.id);
+    const hasSubs  = folders.some(c=>c.parentId===f.id);
+    return `<div class="folder-item${activeFolderId===f.id?' active':''}${currentFolderView?' subfolder':''}" onclick="selectFolder('${f.id}')">
+      <span class="folder-icon">${hasSubs?'📁':'📁'}</span>
+      <span class="folder-name">${esc(f.nom)}</span>
+      <span class="folder-count">${count}</span>
+      <button class="folder-addsub" onclick="event.stopPropagation();openModalFolder('${f.id}',true)" title="Nouveau sous-dossier">📂+</button>
+      <button class="folder-rename" onclick="event.stopPropagation();renameFolder('${f.id}')" title="Renommer">✎</button>
+      <button class="folder-del" onclick="event.stopPropagation();deleteFolder('${f.id}')" title="Supprimer">✕</button>
+    </div>
+    ${hasSubs ? `<div class="folder-item" style="padding-left:2.4rem;font-size:.62rem;color:var(--gray-lt);cursor:pointer;border-left:2px solid transparent;" onclick="navigateToFolder('${f.id}')">
+      <span style="font-size:.7rem;">↳</span>&nbsp;Ouvrir les sous-dossiers
+    </div>` : ''}`;
+  }).join('');
+
+  list.innerHTML = fixedItems + folderItems;
+}
+
+function selectFolder(id) {
+  activeFolderId = id;
+  // Si on sélectionne un dossier, naviguer dans sa vue
+  if (id !== '__all__' && id !== '__none__') {
+    const f = folders.find(f=>f.id===id);
+    if (f) currentFolderView = f.parentId || null;
+  }
+  renderFolders();
+  renderRecettesPanel();
+}
+
+function renderRecettesPanel() {
+  const grid  = document.getElementById('recettes-grid');
+  const empty = document.getElementById('recettes-empty');
+  const title = document.getElementById('recipes-panel-title');
+  document.getElementById('saved-count').textContent = savedRecettes.length;
+
+  let filtered;
+  if (activeFolderId === '__all__') {
+    title.textContent = 'Toutes les recettes';
+    filtered = [...savedRecettes];
+  } else if (activeFolderId === '__none__') {
+    title.textContent = 'Sans dossier';
+    filtered = savedRecettes.filter(r=>!r.folderId);
+  } else {
+    const f = folders.find(f=>f.id===activeFolderId);
+    // Construire le chemin complet pour l'afficher
+    const path = folderPath(activeFolderId).map(p=>p.nom).join(' › ');
+    title.textContent = '📁 ' + path;
+    filtered = savedRecettes.filter(r=>r.folderId===activeFolderId);
+  }
+
+  filtered.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+
+  if (filtered.length===0) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  grid.innerHTML = filtered.map(r => {
+    const date  = r.savedAt ? new Date(r.savedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}) : '—';
+    const nbIng = (r.ingredients||[]).length;
+    const masse = (r.ingredients||[]).reduce((s,i)=>s+(parseFloat(i.masse)||0),0);
+    const tags  = [];
+    if (r.auteur) tags.push(r.auteur);
+    if (nbIng)   tags.push(`${nbIng} ingrédient${nbIng>1?'s':''}`);
+    if (masse)   tags.push(`${masse.toFixed(0)} g`);
+    const dossierPath = r.folderId ? folderPath(r.folderId).map(p=>p.nom).join(' › ') : null;
+    if (dossierPath && activeFolderId==='__all__') tags.push('📁 '+dossierPath);
+
+    return `<div class="saved-card" onclick="loadRecette('${r.id}')">
+      <div class="sc-name">${esc(r.nom||'Recette sans nom')}</div>
+      <div class="sc-meta">${r.date||''}</div>
+      <div class="sc-tags">${tags.map(t=>`<span class="sc-tag">${esc(t)}</span>`).join('')}</div>
+      ${r.notes?`<div style="font-size:.59rem;color:var(--gray);margin-bottom:.6rem;font-style:italic">${esc(r.notes)}</div>`:''}
+      <div class="sc-footer">
+        <span class="sc-date">Sauvegardée le ${date}</span>
+        <div class="sc-actions">
+          <button class="sc-move" onclick="event.stopPropagation();openMoveModal('${r.id}')" title="Déplacer">⇄ Dossier</button>
+          <button class="sc-pdf"  onclick="event.stopPropagation();exportRecettePDF('${r.id}')" title="Exporter en PDF">↓ PDF</button>
+          <button class="sc-open" onclick="event.stopPropagation();loadRecette('${r.id}')">Ouvrir →</button>
+          <button class="sc-del"  onclick="event.stopPropagation();deleteRecette('${r.id}')" title="Supprimer">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMesRecettes() {
+  renderFolders();
+  renderRecettesPanel();
+}
+
+// ── CRUD DOSSIERS ─────────────────────────────────────────
+// openModalFolder(id, isSub) :
+//   id=null, isSub=false → nouveau dossier à la racine
+//   id='xyz', isSub=true → nouveau sous-dossier dans 'xyz'
+//   id='xyz', isSub=false → renommer 'xyz'
+function openModalFolder(id, isSub) {
+  if (isSub) {
+    // Créer un sous-dossier dans le dossier 'id'
+    newSubParentId   = id;
+    editingFolderId  = null;
+    const parent = folders.find(f=>f.id===id);
+    document.getElementById('modal-folder-title').textContent = `Sous-dossier dans "${parent?.nom||''}"`;
+    document.getElementById('folder-nom').value = '';
+  } else if (id) {
+    // Renommer
+    newSubParentId   = null;
+    editingFolderId  = id;
+    const f = folders.find(f=>f.id===id);
+    document.getElementById('modal-folder-title').textContent = 'Renommer le dossier';
+    document.getElementById('folder-nom').value = f ? f.nom : '';
+  } else {
+    // Nouveau dossier racine (ou dans currentFolderView)
+    newSubParentId   = currentFolderView;
+    editingFolderId  = null;
+    const parent = currentFolderView ? folders.find(f=>f.id===currentFolderView) : null;
+    document.getElementById('modal-folder-title').textContent = parent ? `Sous-dossier dans "${parent.nom}"` : 'Nouveau dossier';
+    document.getElementById('folder-nom').value = '';
+  }
+  openModal('modal-folder');
+  setTimeout(()=>document.getElementById('folder-nom').focus(), 50);
+}
+
+function renameFolder(id) { openModalFolder(id, false); }
+
+function confirmFolder() {
+  const nom = document.getElementById('folder-nom').value.trim();
+  if (!nom) { document.getElementById('folder-nom').focus(); return; }
+  if (editingFolderId) {
+    const f = folders.find(f=>f.id===editingFolderId);
+    if (f) { f.nom = nom; toast(`Dossier renommé en "${nom}"`); }
+  } else {
+    const newId = uid();
+    const parentId = newSubParentId || null;
+    folders.push({ id:newId, nom, parentId });
+    activeFolderId   = newId;
+    if (parentId) currentFolderView = parentId;
+    toast(`Dossier "${nom}" créé`);
+  }
+  saveFolders();
+  closeModal('modal-folder');
+  renderMesRecettes();
+}
+
+function deleteFolder(id) {
+  const f = folders.find(f=>f.id===id);
+  function allDescendants(fid) {
+    const kids = folders.filter(c=>c.parentId===fid).map(c=>c.id);
+    return kids.reduce((acc, kid) => acc.concat(allDescendants(kid)), kids);
+  }
+  const allIds        = [id, ...allDescendants(id)];
+  const nbSubs        = allDescendants(id).length;
+  const nbRecettes    = savedRecettes.filter(r=>allIds.includes(r.folderId)).length;
+  const detailParts   = [];
+  if (nbSubs > 0)     detailParts.push(`${nbSubs} sous-dossier${nbSubs>1?'s':''} inclus`);
+  if (nbRecettes > 0) detailParts.push(`${nbRecettes} recette${nbRecettes>1?'s':''} déplacée${nbRecettes>1?'s':''} dans "Sans dossier"`);
+
+  confirmAction({
+    title: 'Supprimer le dossier',
+    msg: `Le dossier "${f?f.nom:''}" et tout son contenu seront supprimés définitivement.`,
+    detail: detailParts.length ? detailParts.join(' · ') : null,
+    btnLabel: 'Supprimer',
+    callback: () => {
+      savedRecettes.forEach(r=>{ if(allIds.includes(r.folderId)) r.folderId=null; });
+      folders = folders.filter(f=>!allIds.includes(f.id));
+      if (allIds.includes(activeFolderId)) activeFolderId='__all__';
+      if (allIds.includes(currentFolderView)) currentFolderView=null;
+      saveFolders(); saveSavedRecettes();
+      renderMesRecettes();
+      toast('Dossier supprimé');
+    }
+  });
+}
+
+// ── DÉPLACER UNE RECETTE ──────────────────────────────────
+function openMoveModal(recetteId) {
+  const r = savedRecettes.find(s=>s.id===recetteId);
+  if (!r) return;
+  movingRecetteId = recetteId;
+  document.getElementById('modal-move-sub').textContent = `"${r.nom||'Recette'}"`;
+
+  const list = document.getElementById('folder-pick-list');
+  // Construire la liste hiérarchique aplatie avec indentation
+  function buildItems(parentId, depth) {
+    return folders
+      .filter(f=>(f.parentId||null)===parentId)
+      .flatMap(f => {
+        const indent = '·'.repeat(depth*2);
+        const label  = (depth>0?indent+' ':'')+f.nom;
+        return [
+          { id:f.id, label, depth },
+          ...buildItems(f.id, depth+1)
+        ];
+      });
+  }
+  const items = [
+    { id:'__none__', label:'— Sans dossier —', depth:0 },
+    ...buildItems(null, 0)
+  ];
+  list.innerHTML = items.map(item => `
+    <div class="folder-pick-item${r.folderId===item.id||(!r.folderId&&item.id==='__none__')?' selected':''}"
+         style="${item.depth>0?`padding-left:${0.85+item.depth*0.9}rem`:''}"
+         onclick="pickFolder('${item.id}', this)">
+      <span>${item.id==='__none__'?'📄':'📁'}</span>
+      <span>${esc(item.label)}</span>
+    </div>`).join('');
+
+  openModal('modal-move');
+}
+
+function pickFolder(id, el) {
+  document.querySelectorAll('.folder-pick-item').forEach(e=>{ e.classList.remove('selected'); e._picked=false; });
+  el.classList.add('selected');
+  el._picked = true;
+  el.dataset.picked = id;
+}
+function confirmMove() {
+  if (!movingRecetteId) return;
+  const r = savedRecettes.find(s=>s.id===movingRecetteId);
+  if (!r) return;
+  const picked = [...document.querySelectorAll('.folder-pick-item')].find(e=>e._picked);
+  if (!picked) { closeModal('modal-move'); return; }
+  const destId = picked.dataset.picked;
+  r.folderId = destId==='__none__' ? null : destId;
+  saveSavedRecettes();
+  closeModal('modal-move');
+  renderMesRecettes();
+  const dest = destId==='__none__' ? 'sans dossier' : `"${folderPath(destId).map(p=>p.nom).join(' › ')}"`;
+  toast(`Recette déplacée vers ${dest}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SAUVEGARDE RECETTE
+// ═══════════════════════════════════════════════════════════
+function saveCurrentRecette() {
+  if (ingredients.length===0) { toast('Aucun ingrédient à sauvegarder'); return; }
+  document.getElementById('save-nom').value = document.getElementById('meta-nom').value.trim();
+  const sel = document.getElementById('save-folder');
+  function buildOptions(parentId, depth) {
+    return folders
+      .filter(f=>(f.parentId||null)===parentId)
+      .flatMap(f => {
+        const indent = '\u00a0\u00a0'.repeat(depth);
+        return [`<option value="${f.id}">${indent}${depth>0?'↳ ':''}${esc(f.nom)}</option>`,
+                ...buildOptions(f.id, depth+1)];
+      });
+  }
+  sel.innerHTML = '<option value="">— Aucun dossier —</option>' + buildOptions(null, 0).join('');
+  if (activeFolderId!=='__all__' && activeFolderId!=='__none__') sel.value = activeFolderId;
+  openModal('modal-save');
+  setTimeout(()=>document.getElementById('save-nom').focus(), 50);
+}
+function confirmSave() {
+  const nom = document.getElementById('save-nom').value.trim() || document.getElementById('meta-nom').value.trim() || 'Recette sans nom';
+  const folderId = document.getElementById('save-folder').value || null;
+  savedRecettes.push({
+    id: uid(), nom, folderId,
+    auteur: document.getElementById('meta-auteur').value,
+    date:   document.getElementById('meta-date').value,
+    masse:  document.getElementById('meta-masse').value,
+    notes:  document.getElementById('meta-notes').value,
+    ingredients: JSON.parse(JSON.stringify(ingredients)),
+    modeGanache: modeGanache,
+    savedAt: Date.now(),
+  });
+  saveSavedRecettes();
+  closeModal('modal-save');
+  document.getElementById('saved-count').textContent = savedRecettes.length;
+  const dest = folderId ? ` dans "${folders.find(f=>f.id===folderId)?.nom||''}"` : '';
+  toast(`Recette "${nom}" sauvegardée${dest}`);
+}
+function loadRecette(id) {
+  const r = savedRecettes.find(s=>s.id===id);
+  if (!r) return;
+  if (ingredients.length > 0) {
+    confirmAction({
+      title: 'Remplacer la recette en cours',
+      msg: 'La recette en cours sera remplacée par la recette sélectionnée. Les modifications non sauvegardées seront perdues.',
+      detail: `Charger : "${r.nom||'Recette sans nom'}"`,
+      btnLabel: 'Remplacer',
+      callback: () => _doLoadRecette(r)
+    });
+  } else {
+    _doLoadRecette(r);
+  }
+}
+function _doLoadRecette(r) {
+  ['nom','auteur','date','masse','notes'].forEach(k=>{document.getElementById('meta-'+k).value=r[k]||'';});
+  ingredients = JSON.parse(JSON.stringify(r.ingredients||[]));
+  // Restaurer le mode de la recette (ganache ou classique)
+  switchMode(r.modeGanache !== false);
+  render(); switchTab('recette');
+  toast(`Recette "${r.nom}" chargée`);
+}
+function deleteRecette(id) {
+  const r = savedRecettes.find(s=>s.id===id);
+  confirmAction({
+    title: 'Supprimer la recette',
+    msg: 'Cette recette sera définitivement supprimée de vos sauvegardes.',
+    detail: r ? `"${r.nom||'Recette sans nom'}"${r.auteur?' — '+r.auteur:''}` : '',
+    btnLabel: 'Supprimer',
+    callback: () => {
+      savedRecettes = savedRecettes.filter(s=>s.id!==id);
+      saveSavedRecettes(); renderMesRecettes();
+      toast('Recette supprimée');
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target===document.getElementById(id)) closeModal(id); }
+
+function openModalRecette() {
+  editingRecetteId = null;
+  document.getElementById('modal-r-title').textContent = 'Nouvel Ingrédient';
+  document.getElementById('modal-r-sub').textContent   = 'Les caractéristiques sont saisies en % de la masse de l\'ingrédient';
+  ['nom','masse','eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{document.getElementById('r-f-'+k).value='';});
+  CHARS.forEach(k=>{ const h=document.getElementById('r-h-'+k); if(h) h.textContent=''; });
+  openModal('modal-recette');
+  setTimeout(()=>document.getElementById('r-f-nom').focus(), 50);
+}
+function openModalBiblio() {
+  editingBiblioId = null;
+  document.getElementById('modal-b-title').textContent = 'Nouvel Ingrédient Bibliothèque';
+  document.getElementById('b-f-nom').value='';
+  document.getElementById('b-f-cat').value='';
+  ['eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{document.getElementById('b-f-'+k).value='';});
+  openModal('modal-biblio');
+  setTimeout(()=>document.getElementById('b-f-nom').focus(), 50);
+}
+
+// ═══════════════════════════════════════════════════════════
+// PERSISTENCE
+// ═══════════════════════════════════════════════════════════
+// ── Utilisateur connecté ──────────────────────────────────
+let currentUser = null;
+let _saveTimer  = null;
+
+// Indicateur de sync
+function setSyncState(state) {
+  const dot   = document.getElementById('auth-sync');
+  const label = document.getElementById('auth-sync-label');
+  if (!dot) return;
+  dot.className   = 'auth-sync-indicator' + (state==='syncing' ? ' syncing' : state==='offline' ? ' offline' : '');
+  label.textContent = state==='syncing' ? 'Synchronisation…' : state==='offline' ? 'Local uniquement' : 'Synchronisé';
+}
+
+// Construire l'objet état complet à persister
+function buildStateObject() {
+  return {
+    recette: {
+      nom:    document.getElementById('meta-nom').value,
+      auteur: document.getElementById('meta-auteur').value,
+      date:   document.getElementById('meta-date').value,
+      masse:  document.getElementById('meta-masse').value,
+      notes:  document.getElementById('meta-notes').value,
+      modeGanache,
+    },
+    ingredients,
+    biblio: biblio.filter(b => !BIBLIO_DEFAULT.some(d => d.nom === b.nom)), // sauvegarder seulement les ingrédients perso
+    savedRecettes,
+    folders,
+  };
+}
+
+// Appliquer un état chargé
+function applyState(data) {
+  if (!data) return;
+  if (data.recette) {
+    ['nom','auteur','date','masse','notes'].forEach(k => {
+      document.getElementById('meta-'+k).value = data.recette[k]||'';
+    });
+    if (data.recette.modeGanache === false) switchMode(false);
+    else switchMode(true);
+  }
+  if (Array.isArray(data.ingredients))    ingredients    = data.ingredients;
+  if (Array.isArray(data.savedRecettes))  savedRecettes  = data.savedRecettes;
+  if (Array.isArray(data.folders))        folders        = data.folders;
+  // Fusionner biblio perso avec biblio par défaut
+  if (Array.isArray(data.biblio) && data.biblio.length > 0) {
+    const customNoms = new Set(data.biblio.map(b=>b.nom));
+    biblio = [...biblio.filter(b => !customNoms.has(b.nom)), ...data.biblio];
+  }
+}
+
+// Sauvegarde — localStorage toujours + Firestore si connecté (debounce 1.5s)
+function saveData() {
+  const state = buildStateObject();
+  try { localStorage.setItem('gv3_recette', JSON.stringify({ recette: state.recette, ingredients: state.ingredients })); } catch(e){}
+  scheduleCloudSave(state);
+}
+function saveBiblio() {
+  try { localStorage.setItem('gv3_biblio', JSON.stringify(biblio)); } catch(e){}
+  document.getElementById('biblio-count').textContent = biblio.length;
+  scheduleCloudSave();
+}
+function saveSavedRecettes() {
+  try { localStorage.setItem('gv3_saved', JSON.stringify(savedRecettes)); } catch(e){}
+  document.getElementById('saved-count').textContent = savedRecettes.length;
+  scheduleCloudSave();
+}
+function saveFolders() {
+  try { localStorage.setItem('gv3_folders', JSON.stringify(folders)); } catch(e){}
+  scheduleCloudSave();
+}
+
+// Sauvegarde cloud avec debounce
+function scheduleCloudSave(stateArg) {
+  if (!currentUser || !window._fb) return;
+  clearTimeout(_saveTimer);
+  setSyncState('syncing');
+  _saveTimer = setTimeout(async () => {
+    const state = stateArg || buildStateObject();
+    await window._fb.saveAll(currentUser.uid, state);
+    setSyncState('synced');
+  }, 1500);
+}
+
+// Chargement localStorage (hors ligne / avant connexion)
+function loadData() {
+  try {
+    const raw = localStorage.getItem('gv3_recette');
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.recette) {
+        ['nom','auteur','date','masse','notes'].forEach(k=>{document.getElementById('meta-'+k).value=data.recette[k]||'';});
+        if (data.recette.modeGanache === false) switchMode(false);
+      }
+      if (Array.isArray(data.ingredients)) ingredients = data.ingredients;
+    }
+  } catch(e){}
+  try { const rawB=localStorage.getItem('gv3_biblio');   if(rawB) biblio=JSON.parse(rawB); } catch(e){}
+  try { const rawS=localStorage.getItem('gv3_saved');    if(rawS) savedRecettes=JSON.parse(rawS); } catch(e){}
+  try { const rawF=localStorage.getItem('gv3_folders');  if(rawF) folders=JSON.parse(rawF); } catch(e){}
+}
+
+// Chargement cloud + application
+async function loadFromCloud(uid) {
+  if (!window._fb) return;
+  setSyncState('syncing');
+  const data = await window._fb.loadAll(uid);
+  if (data) {
+    // Réinitialiser avant d'appliquer les données cloud
+    ingredients   = [];
+    savedRecettes = [];
+    folders       = [];
+    initDefaultBiblio(); // recharger la biblio par défaut
+    applyState(data);
+    render();
+    renderBiblio();
+    document.getElementById('biblio-count').textContent  = biblio.length;
+    document.getElementById('saved-count').textContent   = savedRecettes.length;
+    toast('Données chargées depuis le cloud ☁️');
+  }
+  setSyncState('synced');
+}
+
+// Gestion de l'état de connexion
+function onUserLoggedIn(user) {
+  currentUser = user;
+  // Mettre à jour la barre auth
+  document.getElementById('auth-not-logged').style.display = 'none';
+  document.getElementById('auth-logged').style.display     = 'flex';
+  document.getElementById('auth-name').textContent  = user.displayName || 'Utilisateur';
+  document.getElementById('auth-email').textContent = user.email || '';
+  if (user.photoURL) document.getElementById('auth-avatar').src = user.photoURL;
+  setSyncState('synced');
+  // Charger les données de cet utilisateur
+  loadFromCloud(user.uid);
+}
+
+function onUserLoggedOut() {
+  currentUser = null;
+  document.getElementById('auth-not-logged').style.display = 'flex';
+  document.getElementById('auth-logged').style.display     = 'none';
+  setSyncState('offline');
+  // Revenir aux données locales
+  ingredients = []; savedRecettes = []; folders = [];
+  initDefaultBiblio();
+  loadData();
+  render();
+  document.getElementById('biblio-count').textContent = biblio.length;
+  document.getElementById('saved-count').textContent  = savedRecettes.length;
+  toast('Déconnecté — données locales chargées');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONFIRMATION MODALE — remplace les confirm() natifs
+// ═══════════════════════════════════════════════════════════
+let _confirmCallback = null;
+
+function confirmAction({ title, msg, detail, btnLabel, callback }) {
+  document.getElementById('confirm-title').textContent   = title || 'Confirmer la suppression';
+  document.getElementById('confirm-msg').textContent     = msg   || '';
+  const det = document.getElementById('confirm-detail');
+  if (detail) { det.textContent = detail; det.style.display='block'; }
+  else         { det.style.display='none'; }
+  document.getElementById('confirm-ok-btn').textContent  = btnLabel || 'Supprimer';
+  _confirmCallback = callback;
+  document.getElementById('modal-confirm').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('modal-confirm').classList.remove('open');
+  _confirmCallback = null;
+}
+function executeConfirm() {
+  const cb = _confirmCallback;
+  closeConfirm();
+  if (cb) cb();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST / KEYBOARD / UTILS
+// ═══════════════════════════════════════════════════════════
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') {
+    ['modal-recette','modal-biblio','modal-inject','modal-save','modal-folder','modal-move'].forEach(id=>closeModal(id));
+    closeConfirm();
+  }
+  if (e.key==='Enter') {
+    if (document.getElementById('modal-recette').classList.contains('open')) saveIngredientRecette();
+    else if (document.getElementById('modal-biblio').classList.contains('open')) saveIngredientBiblio();
+    else if (document.getElementById('modal-inject').classList.contains('open')) confirmInject();
+    else if (document.getElementById('modal-save').classList.contains('open'))   confirmSave();
+    else if (document.getElementById('modal-folder').classList.contains('open')) confirmFolder();
+  }
+});
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+// ═══════════════════════════════════════════════════════════
+// CRUD RECETTE
+// ═══════════════════════════════════════════════════════════
+function updateField(id, field, value) {
+  const ing = ingredients.find(i=>i.id===id);
+  if (ing) { ing[field]=value; render(); }
+}
+function deleteIngredient(id) {
+  const ing = ingredients.find(i=>i.id===id);
+  confirmAction({
+    title: 'Supprimer l\'ingrédient',
+    msg: `Voulez-vous supprimer cet ingrédient de la recette en cours ?`,
+    detail: ing ? `"${ing.nom}"` : '',
+    btnLabel: 'Supprimer',
+    callback: () => {
+      ingredients = ingredients.filter(i=>i.id!==id);
+      render();
+    }
+  });
+}
+function editIngredientRecette(id) {
+  const ing = ingredients.find(i=>i.id===id);
+  if (!ing) return;
+  editingRecetteId = id;
+  document.getElementById('modal-r-title').textContent = 'Modifier l\'Ingrédient';
+  document.getElementById('modal-r-sub').textContent   = 'Caractéristiques en % de la masse';
+  ['nom','masse','eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{
+    document.getElementById('r-f-'+k).value = ing[k]||'';
+  });
+  updateModalPreview();
+  openModal('modal-recette');
+}
+function saveIngredientRecette() {
+  const nom = document.getElementById('r-f-nom').value.trim();
+  if (!nom) { document.getElementById('r-f-nom').focus(); return; }
+  const data = { id: editingRecetteId||uid(), nom };
+  ['masse','eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{data[k]=document.getElementById('r-f-'+k).value;});
+  if (editingRecetteId) {
+    const idx = ingredients.findIndex(i=>i.id===editingRecetteId);
+    if (idx>=0) ingredients[idx]=data;
+  } else { ingredients.push(data); }
+  closeModal('modal-recette');
+  render();
+}
+function updateModalPreview() {
+  const masse = parseFloat(document.getElementById('r-f-masse').value)||0;
+  CHARS.forEach(k=>{
+    const hint = document.getElementById('r-h-'+k);
+    if (!hint) return;
+    const pct = parseFloat(document.getElementById('r-f-'+k).value)||0;
+    hint.textContent = (masse>0 && pct>0) ? `→ ${(masse*pct/100).toFixed(2)} g` : '';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// CRUD BIBLIOTHÈQUE
+// ═══════════════════════════════════════════════════════════
+function editIngredientBiblio(id) {
+  const b = biblio.find(i=>i.id===id);
+  if (!b) return;
+  editingBiblioId = id;
+  document.getElementById('modal-b-title').textContent = 'Modifier l\'Ingrédient';
+  document.getElementById('b-f-nom').value = b.nom||'';
+  document.getElementById('b-f-cat').value = b.categorie||'';
+  ['eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{document.getElementById('b-f-'+k).value=b[k]||'';});
+  openModal('modal-biblio');
+}
+function deleteFromBiblio(id) {
+  const b = biblio.find(i=>i.id===id);
+  confirmAction({
+    title: 'Supprimer de la bibliothèque',
+    msg: 'Cet ingrédient sera définitivement supprimé de la bibliothèque.',
+    detail: b ? `"${b.nom}"${b.categorie ? ' — '+b.categorie : ''}` : '',
+    btnLabel: 'Supprimer',
+    callback: () => {
+      biblio = biblio.filter(i=>i.id!==id);
+      saveBiblio(); renderBiblio();
+      toast('Ingrédient supprimé');
+    }
+  });
+}
+function saveIngredientBiblio() {
+  const nom = document.getElementById('b-f-nom').value.trim();
+  if (!nom) { document.getElementById('b-f-nom').focus(); return; }
+  const data = { id:editingBiblioId||uid(), nom, categorie:document.getElementById('b-f-cat').value.trim() };
+  ['eau','bc','cd','mgl','mgt','ms','ps','est'].forEach(k=>{data[k]=document.getElementById('b-f-'+k).value;});
+  if (editingBiblioId) {
+    const idx = biblio.findIndex(i=>i.id===editingBiblioId);
+    if (idx>=0) biblio[idx]=data;
+    toast(`"${nom}" mis à jour`);
+  } else { biblio.push(data); toast(`"${nom}" ajouté à la bibliothèque`); }
+  closeModal('modal-biblio'); saveBiblio(); renderBiblio();
+}
+
+// ═══════════════════════════════════════════════════════════
+// INJECTION BIBLIO → RECETTE
+// ═══════════════════════════════════════════════════════════
+function openInjectModal(biblioId) {
+  const b = biblio.find(i=>i.id===biblioId);
+  if (!b) return;
+  injectingBiblioId = biblioId;
+  document.getElementById('inject-nom').textContent = b.nom;
+  document.getElementById('inject-masse').value = '';
+  document.getElementById('inject-preview').style.display = 'none';
+  openModal('modal-inject');
+  setTimeout(()=>document.getElementById('inject-masse').focus(), 60);
+}
+function updateInjectPreview() {
+  const b = biblio.find(i=>i.id===injectingBiblioId);
+  if (!b) return;
+  const masse = parseFloat(document.getElementById('inject-masse').value)||0;
+  const prev  = document.getElementById('inject-preview');
+  const grid  = document.getElementById('inject-preview-grid');
+  if (masse<=0) { prev.style.display='none'; return; }
+  prev.style.display = 'block';
+  grid.innerHTML = CHARS.map(k=>{
+    const pct = parseFloat(b[k])||0;
+    const g   = masse*pct/100;
+    return `<div class="ipv"><span class="ipv-lbl">${CHAR_LABELS[k]}</span><span class="ipv-val">${pct>0?`${pct.toFixed(1)}% → ${g.toFixed(2)} g`:'—'}</span></div>`;
+  }).join('');
+}
+function confirmInject() {
+  const b = biblio.find(i=>i.id===injectingBiblioId);
+  if (!b) return;
+  const masse = document.getElementById('inject-masse').value;
+  if (!masse || parseFloat(masse)<=0) { document.getElementById('inject-masse').focus(); return; }
+  ingredients.push({
+    id: uid(), nom:b.nom, masse,
+    eau:b.eau||'', bc:b.bc||'', cd:b.cd||'', mgl:b.mgl||'',
+    mgt:b.mgt||'', ms:b.ms||'', ps:b.ps||'', est:b.est||''
+  });
+  closeModal('modal-inject');
+  render();
+  toast(`"${b.nom}" ajouté à la recette — ${Math.ceil(parseFloat(masse))} g`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DONNÉES PAR DÉFAUT — Chocolats Cacao Barry & Valrhona
+// Colonnes images : bc, cd, mgt, ms, mgl, est (tout en %)
+// Eau et Pouvoir sucrant non fournis → vides
+// ═══════════════════════════════════════════════════════════
+const BIBLIO_DEFAULT = [
+  // ── CACAO BARRY ──────────────────────────────────────────
+  // Chocolats noirs — EST = 100% (pas d'eau dans le chocolat industriel)
+  { nom:'Passy 70%',          categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'41', cd:'28', mgl:'', mgt:'41', ms:'30', ps:'', est:'100' },
+  { nom:'Concorde 66%',       categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'39', cd:'26', mgl:'', mgt:'39', ms:'34', ps:'', est:'100' },
+  { nom:'Chocolatamer 60%',   categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'33', cd:'27', mgl:'', mgt:'33', ms:'40', ps:'', est:'100' },
+  { nom:'Force noire 50%',    categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'28', cd:'21', mgl:'', mgt:'28', ms:'50', ps:'', est:'100' },
+  { nom:'Excellence 55%',     categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'34', cd:'18', mgl:'', mgt:'34', ms:'45', ps:'', est:'100' },
+  { nom:'ExtrabitterGu 64%',  categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'41', cd:'23', mgl:'', mgt:'41', ms:'36', ps:'', est:'100' },
+  { nom:'Ocoa 70%',           categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'40', cd:'31', mgl:'', mgt:'40', ms:'30', ps:'', est:'100' },
+  { nom:'Evocao 72%',         categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'41', cd:'31', mgl:'', mgt:'41', ms:'28', ps:'', est:'100' },
+  { nom:'Inaya 65%',          categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'33', cd:'33', mgl:'', mgt:'33', ms:'35', ps:'', est:'100' },
+  { nom:'St Domingue 70%',    categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'42', cd:'27', mgl:'', mgt:'42', ms:'30', ps:'', est:'100' },
+  { nom:'Fleur de cao 70%',   categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'42', cd:'27', mgl:'', mgt:'42', ms:'30', ps:'', est:'100' },
+  { nom:'Venezuela 72%',      categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'42', cd:'29', mgl:'', mgt:'42', ms:'28', ps:'', est:'100' },
+  { nom:'Tanzanie 75%',       categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'45', cd:'29', mgl:'', mgt:'45', ms:'25', ps:'', est:'100' },
+  { nom:'Méxique 66%',        categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'37', cd:'28', mgl:'', mgt:'37', ms:'34', ps:'', est:'100' },
+  { nom:'Equateur 76%',       categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'45', cd:'31', mgl:'', mgt:'45', ms:'24', ps:'', est:'100' },
+  { nom:'Alto el sol 65%',    categorie:'Chocolat noir - Cacao Barry',  eau:'', bc:'37', cd:'27', mgl:'', mgt:'37', ms:'35', ps:'', est:'100' },
+  // Chocolats au lait — EST = 100%
+  { nom:'Ghana 40%',          categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'33', cd:'7',  mgl:'6',  mgt:'39', ms:'39', ps:'', est:'100' },
+  { nom:'Papouasie 35%',      categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'30', cd:'5',  mgl:'6',  mgt:'37', ms:'41', ps:'', est:'100' },
+  { nom:'Ambrejava 36%',      categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'32', cd:'3',  mgl:'3',  mgt:'36', ms:'40', ps:'', est:'100' },
+  { nom:'Lactéebarry 35%',    categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'32', cd:'3',  mgl:'7',  mgt:'39', ms:'64', ps:'', est:'100' },
+  { nom:'Elysée 36%',         categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'30', cd:'6',  mgl:'5',  mgt:'36', ms:'41', ps:'', est:'100' },
+  { nom:'Alunga 41%',         categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'31', cd:'10', mgl:'4',  mgt:'35', ms:'35', ps:'', est:'100' },
+  { nom:'Lactéesup. 38%',     categorie:'Chocolat lait - Cacao Barry',  eau:'', bc:'32', cd:'6',  mgl:'6',  mgt:'38', ms:'39', ps:'', est:'100' },
+  // Chocolats blancs — EST = 100%
+  { nom:'Zéphyr 34%',         categorie:'Chocolat blanc - Cacao Barry', eau:'', bc:'34', cd:'',   mgl:'6',  mgt:'40', ms:'40', ps:'', est:'100' },
+  { nom:'Blanc satin 29%',    categorie:'Chocolat blanc - Cacao Barry', eau:'', bc:'29', cd:'',   mgl:'4',  mgt:'33', ms:'51', ps:'', est:'100' },
+  { nom:'Zéphir cara 35%',    categorie:'Chocolat blanc - Cacao Barry', eau:'', bc:'35', cd:'',   mgl:'6',  mgt:'39', ms:'35', ps:'', est:'100' },
+
+  // ── PRODUITS LAITIERS ────────────────────────────────────
+  { nom:'Lait entier',         categorie:'Produit laitier', eau:'88',   bc:'', cd:'', mgl:'3.6',  mgt:'3.6',  ms:'', ps:'', est:'8.4'  },
+  { nom:'Lait écrémé',         categorie:'Produit laitier', eau:'91',   bc:'', cd:'', mgl:'0.06', mgt:'0.06', ms:'', ps:'', est:'9.24' },
+  { nom:'Poudre de lait 26%',  categorie:'Produit laitier', eau:'3',    bc:'', cd:'', mgl:'26',   mgt:'26',   ms:'', ps:'', est:'71'   },
+  { nom:'Poudre de lait 0%',   categorie:'Produit laitier', eau:'3',    bc:'', cd:'', mgl:'0',    mgt:'0',    ms:'', ps:'', est:'97'   },
+  { nom:'Crème de lait 30%',   categorie:'Produit laitier', eau:'63.5', bc:'', cd:'', mgl:'30',   mgt:'30',   ms:'', ps:'', est:'6.44' },
+  { nom:'Crème de lait 35%',   categorie:'Produit laitier', eau:'59.8', bc:'', cd:'', mgl:'35',   mgt:'35',   ms:'', ps:'', est:'5.98' },
+  { nom:'Crème de lait 40%',   categorie:'Produit laitier', eau:'54.4', bc:'', cd:'', mgl:'40',   mgt:'40',   ms:'', ps:'', est:'5.52' },
+  { nom:'Beurre laitier',      categorie:'Produit laitier', eau:'16',   bc:'', cd:'', mgl:'82',   mgt:'82',   ms:'', ps:'', est:'2'    },
+  { nom:'Jaunes d\'œufs',      categorie:'Produit laitier', eau:'50',   bc:'', cd:'', mgl:'33',   mgt:'33',   ms:'', ps:'', est:''     },
+
+  // ── ÉDULCORANTS ──────────────────────────────────────────
+  { nom:'Saccharose',        categorie:'Édulcorant', eau:'0',  bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'100', est:'100' },
+  { nom:'Glucose atomisé',   categorie:'Édulcorant', eau:'5',  bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'47',  est:'95'  },
+  { nom:'Glucose DE 60',     categorie:'Édulcorant', eau:'20', bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'70',  est:'80'  },
+  { nom:'Sucre inverti',     categorie:'Édulcorant', eau:'22', bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'127', est:'78'  },
+  { nom:'Dextrose',          categorie:'Édulcorant', eau:'8',  bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'75',  est:'92'  },
+  { nom:'Miel',              categorie:'Édulcorant', eau:'20', bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'130', est:'80'  },
+  { nom:'Lactose',           categorie:'Édulcorant', eau:'0',  bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'16',  est:'100' },
+  { nom:'Sorbitol cristal',  categorie:'Édulcorant', eau:'0',  bc:'', cd:'', mgl:'', mgt:'', ms:'100', ps:'55',  est:'100' },
+
+  // ── VALRHONA ─────────────────────────────────────────────
+  // Chocolats noirs — EST = 100%
+  { nom:'Araguani 72%',       categorie:'Chocolat noir - Valrhona',  eau:'', bc:'43',   cd:'29',   mgl:'', mgt:'43',   ms:'26', ps:'', est:'100' },
+  { nom:'Guanaja 70%',        categorie:'Chocolat noir - Valrhona',  eau:'', bc:'42.5', cd:'27.5', mgl:'', mgt:'42.5', ms:'29', ps:'', est:'100' },
+  { nom:'Caraïbe 66%',        categorie:'Chocolat noir - Valrhona',  eau:'', bc:'40.5', cd:'25.5', mgl:'', mgt:'40.5', ms:'32', ps:'', est:'100' },
+  { nom:'Alpaco 66%',         categorie:'Chocolat noir - Valrhona',  eau:'', bc:'39',   cd:'27',   mgl:'', mgt:'39',   ms:'31', ps:'', est:'100' },
+  { nom:'Nyangbo 68%',        categorie:'Chocolat noir - Valrhona',  eau:'', bc:'36',   cd:'32',   mgl:'', mgt:'36',   ms:'31', ps:'', est:'100' },
+  { nom:'Manjari 64%',        categorie:'Chocolat noir - Valrhona',  eau:'', bc:'39',   cd:'25',   mgl:'', mgt:'39',   ms:'35', ps:'', est:'100' },
+  { nom:'Ex. bitter 61%',     categorie:'Chocolat noir - Valrhona',  eau:'', bc:'39',   cd:'22',   mgl:'', mgt:'39',   ms:'37', ps:'', est:'100' },
+  { nom:'Equatori. 55%',      categorie:'Chocolat noir - Valrhona',  eau:'', bc:'37',   cd:'18',   mgl:'', mgt:'37',   ms:'43', ps:'', est:'100' },
+  { nom:'Extra noir 53%',     categorie:'Chocolat noir - Valrhona',  eau:'', bc:'31',   cd:'22',   mgl:'', mgt:'31',   ms:'46', ps:'', est:'100' },
+  // Chocolats au lait — EST = 100%
+  { nom:'Bahibé 46%',         categorie:'Chocolat lait - Valrhona',  eau:'', bc:'28.4', cd:'17.6', mgl:'', mgt:'42',   ms:'30', ps:'', est:'100' },
+  { nom:'Tanariva 33%',       categorie:'Chocolat lait - Valrhona',  eau:'', bc:'',     cd:'',     mgl:'', mgt:'37',   ms:'37', ps:'', est:'100' },
+  { nom:'Jivara 40%',         categorie:'Chocolat lait - Valrhona',  eau:'', bc:'',     cd:'',     mgl:'', mgt:'40',   ms:'33', ps:'', est:'100' },
+  // Chocolats blancs — EST = 100%
+  { nom:'Ivoire 35%',         categorie:'Chocolat blanc - Valrhona', eau:'', bc:'',     cd:'',     mgl:'', mgt:'',     ms:'',   ps:'', est:'100' },
+];
+
+const BIBLIO_VERSION = 4; // incrémenter à chaque ajout de données par défaut
+
+function initDefaultBiblio() {
+  const storedVersion = parseInt(localStorage.getItem('gv3_biblio_version') || '0');
+  if (biblio.length === 0 || storedVersion < BIBLIO_VERSION) {
+    const defaults = BIBLIO_DEFAULT.map(item => ({ ...item, id: uid() }));
+    // Mettre à jour les entrées existantes par nom (pour propager les corrections)
+    defaults.forEach(d => {
+      const idx = biblio.findIndex(b => b.nom === d.nom);
+      if (idx >= 0) {
+        // Conserver l'id existant, mettre à jour les valeurs
+        biblio[idx] = { ...d, id: biblio[idx].id };
+      } else {
+        biblio.push(d);
+      }
+    });
+    saveBiblio();
+    localStorage.setItem('gv3_biblio_version', String(BIBLIO_VERSION));
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+document.getElementById('meta-date').value = new Date().toISOString().slice(0,10);
+
+// Nettoyage localStorage corrompu
+(function() {
+  try {
+    const raw = localStorage.getItem('gv3_recette');
+    if (raw && !Array.isArray(JSON.parse(raw).ingredients)) localStorage.removeItem('gv3_recette');
+  } catch(e) { localStorage.removeItem('gv3_recette'); }
+})();
+
+// Chargement local initial (fonctionne sans connexion)
+loadData();
+initDefaultBiblio();
+render();
+document.getElementById('biblio-count').textContent = biblio.length;
+document.getElementById('saved-count').textContent  = savedRecettes.length;
+setTimeout(() => { render(); updateCalculBar(); }, 100);
+
+// Connexion Firebase — écouter onAuth quand le module est prêt
+window.addEventListener('firebase-ready', () => {
+  window._fb.onAuth(user => {
+    if (user) onUserLoggedIn(user);
+    else      onUserLoggedOut();
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT PDF — Fiche recette complète
+// ═══════════════════════════════════════════════════════════
+function exportRecettePDF(id) {
+  if (!window.jspdf) {
+    toast('Export PDF non disponible — vérifiez votre connexion internet');
+    return;
+  }
+  const r = savedRecettes.find(s=>s.id===id);
+  if (!r) return;
+  // Utiliser le mode sauvegardé avec la recette
+  const recetteIsGanache = r.modeGanache !== false;
+  toast('Génération du PDF…');
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+
+  // ── Palette ──────────────────────────────────────
+  const CHOC   = [61, 31, 13];
+  const CHOC2  = [92, 46, 16];
+  const IVOIRE = [253, 248, 242];
+  const CREAM  = [245, 237, 224];
+  const AMBER  = [212, 184, 150];
+  const GRAY   = [139, 90, 43];
+  const OK     = [26, 122, 53];
+  const WARN   = [192, 19, 42];
+
+  // ── En-tête ──────────────────────────────────────
+  doc.setFillColor(...CHOC);
+  doc.rect(0, 0, W, 22, 'F');
+
+  // Titre
+  doc.setFont('helvetica','italic');
+  doc.setFontSize(18);
+  doc.setTextColor(...IVOIRE);
+  doc.text('Recette Pâtisserie', 12, 13);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7);
+  doc.setTextColor(...AMBER);
+  doc.text('PÂTISSERIE · CHOCOLATERIE · CONFISERIE', 12, 18);
+
+  // Nom recette à droite
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...IVOIRE);
+  const nomR = r.nom || 'Recette sans nom';
+  doc.text(nomR, W - 12, 11, { align:'right' });
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7);
+  doc.setTextColor(...AMBER);
+  const metaParts = [];
+  if (r.auteur) metaParts.push(`Auteur : ${r.auteur}`);
+  if (r.date)   metaParts.push(`Date : ${r.date}`);
+  const masseT = (r.ingredients||[]).reduce((s,i)=>s+(parseFloat(i.masse)||0),0);
+  if (masseT)   metaParts.push(`Masse totale : ${Math.ceil(masseT)} g`);
+  doc.text(metaParts.join('   ·   '), W - 12, 17, { align:'right' });
+
+  // ── Ligne déco sous header ────────────────────────
+  doc.setDrawColor(...AMBER);
+  doc.setLineWidth(0.3);
+  doc.line(0, 22, W, 22);
+
+  // ── Métadonnées ───────────────────────────────────
+  let y = 28;
+  if (r.notes) {
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(8);
+    doc.setTextColor(...GRAY);
+    doc.text(`Notes : ${r.notes}`, 12, y);
+    y += 6;
+  }
+
+  // ── Tableau analytique ────────────────────────────
+  const CHARS_PDF = ['eau','bc','cd','mgl','mgt','ms','ps','est'];
+  const LABELS = { eau:'Eau', bc:'Beurre Cacao', cd:'Cacao Dégr.', mgl:'MG Laitière', mgt:'MG Totale', ms:'Mat. Sucrante', ps:'P. Sucrant', est:'EST' };
+  const RECOS_PDF = {
+    eau: { type:'max', seuil:25, label:'max 25%' },
+    bc:  { type:'min', seuil:17, label:'min 17%' },
+    ms:  { type:'min', seuil:25, label:'min 25%' },
+    est: { type:'min', seuil:75, label:'min 75%' },
+  };
+
+  const ings = r.ingredients || [];
+
+  // Calcul totaux
+  const tot = { masse:0 };
+  CHARS_PDF.forEach(k=>tot[k]=0);
+  ings.forEach(ing => {
+    const m = parseFloat(ing.masse)||0;
+    tot.masse += m;
+    CHARS_PDF.forEach(k=>{
+      if (k==='ps') tot[k] += parseFloat(ing[k])||0;
+      else tot[k] += m*(parseFloat(ing[k])||0)/100;
+    });
+  });
+
+  // Construction du tableau
+  // En-têtes : Ingrédient | Masse | Eau% | Eau g | BC% | BC g | ... | PS | EST% | EST g
+  const head1 = [
+    { content:'Ingrédient', rowSpan:2, styles:{halign:'left',fillColor:CHOC,textColor:IVOIRE,fontStyle:'bold',fontSize:7} },
+    { content:'Masse (g)', rowSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'bold',fontSize:7} },
+    { content:'Eau',       colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'Beurre Cacao', colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'Cacao Dégr.', colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'MG Laitière', colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'MG Totale',   colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'Mat. Sucrante',colSpan:2,styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'P. Sucrant', rowSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+    { content:'EST',         colSpan:2, styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'normal',fontSize:7} },
+  ];
+  const sub = s => ({ content:s, styles:{halign:'center',fillColor:CHOC2,textColor:[245,230,208],fontSize:6} });
+  const head2 = ['%','g','%','g','%','g','%','g','%','g','%','g','%','g'].map(sub);
+
+  // Lignes ingrédients
+  const bodyRows = ings.map((ing, idx) => {
+    const m = parseFloat(ing.masse)||0;
+    const bg = idx%2===0 ? [255,255,255] : [253,241,229];
+    const cell = (key) => {
+      if (key==='ps') {
+        const v = parseFloat(ing[key])||0;
+        return { content: v>0?v.toFixed(1):'—', styles:{halign:'center',fontSize:7,textColor:v>0?[61,31,13]:[196,162,130]} };
+      }
+      const pct = parseFloat(ing[key])||0;
+      const g   = m*pct/100;
+      return [
+        { content: pct>0?(pct%1===0?pct.toFixed(0):pct.toFixed(1))+'%':'—', styles:{halign:'center',fontSize:7,textColor:pct>0?[139,90,43]:[196,162,130]} },
+        { content: pct>0?Math.ceil(g)+'':'—', styles:{halign:'center',fontSize:7,fontStyle:'bold',textColor:pct>0?[61,31,13]:[196,162,130]} },
+      ];
+    };
+    const row = [
+      { content:ing.nom||'', styles:{halign:'left',fontSize:7,textColor:CHOC,fontStyle:'bold',fillColor:bg} },
+      { content:m>0?Math.ceil(m):'—', styles:{halign:'center',fontSize:7,fontStyle:'bold',textColor:CHOC,fillColor:bg} },
+    ];
+    ['eau','bc','cd','mgl','mgt','ms'].forEach(k => {
+      const cells = cell(k);
+      cells[0].styles.fillColor = bg;
+      cells[1].styles.fillColor = bg;
+      row.push(...cells);
+    });
+    const ps = cell('ps'); ps.styles.fillColor=bg; row.push(ps);
+    const est = cell('est');
+    est[0].styles.fillColor=bg; est[1].styles.fillColor=bg;
+    row.push(...est);
+    return row;
+  });
+
+  // Ligne total
+  const fmtG = v => v>0 ? Math.ceil(v)+' g' : '—';
+  const fmtP = (k) => tot.masse>0 ? (tot[k]/tot.masse*100).toFixed(1)+'%' : '—';
+  const totalRow = [
+    { content:'Total', styles:{halign:'center',fontStyle:'italic',fontSize:7,fillColor:CREAM,textColor:CHOC} },
+    { content:tot.masse>0?Math.ceil(tot.masse)+' g':'—', styles:{halign:'center',fontStyle:'bold',fontSize:7,fillColor:CREAM,textColor:CHOC} },
+  ];
+  ['eau','bc','cd','mgl','mgt','ms'].forEach(k=>{
+    totalRow.push(
+      { content:fmtP(k), styles:{halign:'center',fontSize:7,fillColor:CREAM,textColor:GRAY} },
+      { content:fmtG(tot[k]), styles:{halign:'center',fontSize:7,fontStyle:'bold',fillColor:CREAM,textColor:CHOC} }
+    );
+  });
+  totalRow.push({ content:tot.ps>0?tot.ps.toFixed(1):'—', styles:{halign:'center',fontSize:7,fillColor:CREAM,textColor:CHOC} });
+  ['est'].forEach(k=>{
+    totalRow.push(
+      { content:fmtP(k), styles:{halign:'center',fontSize:7,fillColor:CREAM,textColor:GRAY} },
+      { content:fmtG(tot[k]), styles:{halign:'center',fontSize:7,fontStyle:'bold',fillColor:CREAM,textColor:CHOC} }
+    );
+  });
+
+  // Ligne % masse totale
+  const pctRow = [
+    { content:'% / Masse totale', styles:{halign:'center',fontStyle:'italic',fontSize:6.5,fillColor:[236,219,191],textColor:CHOC2} },
+    { content:'100%', styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:CHOC2} },
+  ];
+  ['eau','bc','cd','mgl','mgt','ms'].forEach(k=>{
+    const p = tot.masse>0?(tot[k]/tot.masse*100).toFixed(1)+'%':'—';
+    pctRow.push(
+      { content:p, styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:CHOC2} },
+      { content:'—', styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:AMBER} }
+    );
+  });
+  pctRow.push({ content:'—', styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:AMBER} });
+  ['est'].forEach(k=>{
+    const p = tot.masse>0?(tot[k]/tot.masse*100).toFixed(1)+'%':'—';
+    pctRow.push(
+      { content:p, styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:CHOC2} },
+      { content:'—', styles:{halign:'center',fontSize:6.5,fillColor:[236,219,191],textColor:AMBER} }
+    );
+  });
+
+  // Ligne valeurs cibles
+  const recoRow = [
+    { content:'Valeurs cibles', styles:{halign:'center',fontStyle:'italic',fontSize:6.5,fillColor:IVOIRE,textColor:GRAY} },
+    { content:'—', styles:{halign:'center',fontSize:6.5,fillColor:IVOIRE,textColor:AMBER} },
+  ];
+  ['eau','bc','cd','mgl','mgt','ms'].forEach(k=>{
+    const reco = RECOS_PDF[k];
+    if (!reco || tot.masse===0) {
+      recoRow.push(
+        { content:'—', styles:{halign:'center',fontSize:6.5,fillColor:IVOIRE,textColor:AMBER} },
+        { content:'', styles:{fillColor:IVOIRE} }
+      );
+    } else {
+      const p = tot[k]/tot.masse*100;
+      const ok = reco.type==='max'?p<=reco.seuil:p>=reco.seuil;
+      recoRow.push(
+        { content:(ok?'✓ ':'✗ ')+reco.label, colSpan:2, styles:{halign:'center',fontSize:7,fontStyle:'bold',fillColor:IVOIRE,textColor:ok?OK:WARN} }
+      );
+    }
+  });
+  recoRow.push({ content:'—', styles:{halign:'center',fontSize:6.5,fillColor:IVOIRE,textColor:AMBER} });
+  ['est'].forEach(k=>{
+    const reco = RECOS_PDF[k];
+    if (!reco || tot.masse===0) {
+      recoRow.push(
+        { content:'—', styles:{halign:'center',fontSize:6.5,fillColor:IVOIRE,textColor:AMBER} },
+        { content:'', styles:{fillColor:IVOIRE} }
+      );
+    } else {
+      const p = tot[k]/tot.masse*100;
+      const ok = reco.type==='max'?p<=reco.seuil:p>=reco.seuil;
+      recoRow.push(
+        { content:(ok?'✓ ':'✗ ')+reco.label, colSpan:2, styles:{halign:'center',fontSize:7,fontStyle:'bold',fillColor:IVOIRE,textColor:ok?OK:WARN} }
+      );
+    }
+  });
+
+  // ── Export selon le mode de la recette ──────────────────
+  if (!recetteIsGanache) {
+    // MODE CLASSIQUE : tableau simplifié 3 colonnes
+    const headC = [
+      { content:'Ingrédient', styles:{halign:'left',fillColor:CHOC,textColor:IVOIRE,fontStyle:'bold',fontSize:8} },
+      { content:'Masse (g)',  styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'bold',fontSize:8} },
+      { content:'% recette', styles:{halign:'center',fillColor:CHOC,textColor:IVOIRE,fontStyle:'bold',fontSize:8} },
+    ];
+    const masseTotal = ings.reduce((s,i)=>s+(parseFloat(i.masse)||0),0);
+    const bodyC = ings.map((ing, idx) => {
+      const m   = parseFloat(ing.masse)||0;
+      const pct = masseTotal>0 ? (m/masseTotal*100).toFixed(1)+'%' : '—';
+      const bg  = idx%2===0 ? [255,255,255] : [253,241,229];
+      return [
+        { content:ing.nom||'', styles:{halign:'left',fontSize:8,textColor:CHOC,fontStyle:'bold',fillColor:bg} },
+        { content:m>0?Math.ceil(m)+'':'—', styles:{halign:'center',fontSize:8,textColor:CHOC,fillColor:bg} },
+        { content:pct, styles:{halign:'center',fontSize:8,textColor:GRAY,fillColor:bg} },
+      ];
+    });
+    const totalC = [
+      { content:'Total', styles:{halign:'center',fontStyle:'italic',fontSize:8,fillColor:CREAM,textColor:CHOC} },
+      { content:masseTotal>0?Math.ceil(masseTotal)+' g':'—', styles:{halign:'center',fontStyle:'bold',fontSize:8,fillColor:CREAM,textColor:CHOC} },
+      { content:'100%', styles:{halign:'center',fontSize:8,fillColor:CREAM,textColor:CHOC} },
+    ];
+    doc.autoTable({
+      startY: y,
+      head: [headC],
+      body: [...bodyC, totalC],
+      theme:'plain',
+      styles:{cellPadding:2.5,fontSize:8,lineColor:AMBER,lineWidth:0.2},
+      headStyles:{lineColor:AMBER,lineWidth:0.2},
+      columnStyles:{ 0:{cellWidth:80}, 1:{cellWidth:30}, 2:{cellWidth:30} },
+      margin:{left:10,right:10},
+      tableLineColor:AMBER, tableLineWidth:0.3,
+    });
+  } else {
+  // MODE GANACHE : tableau complet
+  doc.autoTable({
+    startY: y,
+    head: [head1, head2],
+    body: [...bodyRows, totalRow, pctRow, recoRow],
+    theme: 'plain',
+    styles: { cellPadding:1.8, fontSize:7, lineColor:AMBER, lineWidth:0.2 },
+    headStyles: { lineColor:AMBER, lineWidth:0.2 },
+    columnStyles: {
+      0: { cellWidth:32 },
+      1: { cellWidth:16 },
+    },
+    margin: { left:10, right:10 },
+    tableLineColor: AMBER,
+    tableLineWidth: 0.3,
+  });
+  } // fin else mode ganache
+
+  // ── Pied de page ─────────────────────────────────
+  const finalY = doc.lastAutoTable.finalY + 5;
+  doc.setDrawColor(...AMBER);
+  doc.setLineWidth(0.2);
+  doc.line(10, finalY, W-10, finalY);
+  doc.setFont('helvetica','italic');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...GRAY);
+  doc.text('Table Analytique — Ganache', 10, finalY+4);
+  const dateStr = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  doc.text(`Généré le ${dateStr}`, W-10, finalY+4, { align:'right' });
+
+  // ── Sauvegarde ────────────────────────────────────
+  const filename = (r.nom||'recette').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  doc.save(`${filename}.pdf`);
+  toast(`PDF "${r.nom}" téléchargé`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODE GANACHE / CLASSIQUE
+// ═══════════════════════════════════════════════════════════
+let modeGanache = true;
+
+function switchMode(isGanache) {
+  modeGanache = isGanache;
+  const desc = document.getElementById('mode-desc');
+  const btnG = document.getElementById('btn-ganache');
+  const btnC = document.getElementById('btn-classique');
+  if (isGanache) {
+    document.body.classList.remove('mode-classique');
+    if (btnG) { btnG.style.background='#3d1f0d'; btnG.style.color='#f5e6d0'; btnG.style.borderColor='#3d1f0d'; }
+    if (btnC) { btnC.style.background='transparent'; btnC.style.color='var(--gray)'; btnC.style.borderColor='var(--border)'; }
+    if (desc) desc.textContent = 'Analyse complète — extrait sec, matières grasses, équilibrage';
+  } else {
+    document.body.classList.add('mode-classique');
+    if (btnG) { btnG.style.background='transparent'; btnG.style.color='var(--gray)'; btnG.style.borderColor='var(--border)'; }
+    if (btnC) { btnC.style.background='#3d1f0d'; btnC.style.color='#f5e6d0'; btnC.style.borderColor='#3d1f0d'; }
+    if (desc) desc.textContent = 'Affichage simplifié — masse et % uniquement';
+  }
+  saveData();
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════
+// CALCUL PROPORTIONNEL (calibrage)
+// ═══════════════════════════════════════════════════════════
+function updateCalculBar() {
+  const sel = document.getElementById('calcul-base');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="__total__">Masse totale de la recette</option>' +
+    ingredients.map(ing =>
+      `<option value="${ing.id}">${esc(ing.nom||'Ingrédient sans nom')}</option>`
+    ).join('');
+  if ([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+}
+
+function appliquerCalibrage() {
+  if (ingredients.length === 0) { toast('Aucun ingrédient dans la recette'); return; }
+  const base  = document.getElementById('calcul-base').value;
+  const cible = parseFloat(document.getElementById('calcul-cible').value);
+  if (!cible || cible <= 0) { toast('Veuillez saisir une masse cible valide'); return; }
+
+  let massActuelle;
+  if (base === '__total__') {
+    massActuelle = ingredients.reduce((s,i)=>s+(parseFloat(i.masse)||0), 0);
+  } else {
+    const ing = ingredients.find(i=>i.id===base);
+    massActuelle = parseFloat(ing?.masse)||0;
+  }
+  if (massActuelle <= 0) { toast('Masse actuelle nulle — impossible de calibrer'); return; }
+
+  const ratio = cible / massActuelle;
+  ingredients.forEach(ing => {
+    ing.masse = ((parseFloat(ing.masse)||0) * ratio).toFixed(2);
+  });
+
+  const baseLabel = base==='__total__'
+    ? `masse totale → ${Math.ceil(cible)} g`
+    : `"${ingredients.find(i=>i.id===base)?.nom||''}" → ${Math.ceil(cible)} g`;
+  toast(`Recette calibrée sur ${baseLabel}`);
+  render();
+  updateCalculBar();
+}
+
+let isMobileView = false;
+
+function toggleViewMode() {
+  isMobileView = !isMobileView;
+  const body    = document.body;
+  const btn     = document.getElementById('view-toggle');
+  const icon    = document.getElementById('vt-icon');
+  const tooltip = document.getElementById('vt-tooltip');
+
+  if (isMobileView) {
+    body.classList.add('force-mobile');
+    btn.classList.add('mobile-active');
+    icon.textContent    = '🖥️';
+    tooltip.textContent = 'Vue ordinateur';
+  } else {
+    body.classList.remove('force-mobile');
+    btn.classList.remove('mobile-active');
+    icon.textContent    = '📱';
+    tooltip.textContent = 'Vue mobile';
+  }
+}
+</script>
+</body>
+</html>
