@@ -1149,10 +1149,17 @@ window.addEventListener('DOMContentLoaded', () => {
 // Le pouvoir sucrant (ps) est un index sans unité.
 // Les grammes sont TOUJOURS calculés à la volée : g = masse × % / 100
 // ═══════════════════════════════════════════════════════════
-let modeGanache   = true;
-let ingredients   = [];
-let biblio        = [];
-let savedRecettes = [];
+let modeGanache      = true;
+let currentThemeId   = localStorage.getItem('app_theme') || 'chocolat';
+let ingredients      = [];
+let biblio           = [];
+let savedRecettes    = [];
+let folders          = [];
+let activeFolderId   = '__all__';
+let currentFolderView = null;
+let movingRecetteId  = null;
+let editingFolderId  = null;
+let newSubParentId   = null;
 let editingRecetteId  = null;
 let editingBiblioId   = null;
 let injectingBiblioId = null;
@@ -1486,12 +1493,6 @@ function renderBiblio() {
 // Navigation : currentFolderView = id du dossier affiché dans le panneau
 // activeFolderId = dossier sélectionné (filtre les recettes)
 // ═══════════════════════════════════════════════════════════
-let folders = [];
-let activeFolderId   = '__all__';
-let currentFolderView = null; // null = vue racine
-let movingRecetteId  = null;
-let editingFolderId  = null;
-let newSubParentId   = null;  // parentId lors de la création d'un sous-dossier
 
 // Retourne le chemin complet d'un dossier sous forme de [{id,nom}]
 function folderPath(id) {
@@ -2806,7 +2807,6 @@ const THEMES = [
   },
 ];
 
-let currentThemeId = localStorage.getItem('app_theme') || 'chocolat';
 
 function applyTheme(id) {
   const theme = THEMES.find(t=>t.id===id) || THEMES[0];
