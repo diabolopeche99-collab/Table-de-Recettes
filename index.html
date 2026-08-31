@@ -454,6 +454,25 @@ window.addEventListener('DOMContentLoaded', () => {
     font-weight:400; color:var(--black);
   }
   .rec-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:1rem; padding:1.3rem; }
+  .rec-search-bar {
+    padding:0.6rem 1.2rem; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:0.7rem; background:var(--bg-soft);
+  }
+  .rec-search-input {
+    flex:1; font-family:'DM Mono',monospace; font-size:0.72rem;
+    border:1px solid var(--border); background:var(--bg);
+    color:var(--black); padding:0.42rem 0.85rem; border-radius:2px;
+    outline:none; transition:border-color 0.18s;
+  }
+  .rec-search-input:focus { border-color:var(--black); }
+  .rec-search-input::placeholder { color:var(--gray-lt); }
+  .rec-search-count { font-size:0.6rem; color:var(--gray-lt); white-space:nowrap; }
+  .rec-search-clear {
+    background:none; border:none; cursor:pointer; color:var(--gray-lt);
+    font-size:0.75rem; padding:0.2rem 0.4rem; border-radius:2px;
+    transition:color 0.14s; display:none;
+  }
+  .rec-search-clear:hover { color:var(--black); }
   .saved-card { border:1px solid var(--border); border-radius:2px; padding:1.1rem 1.2rem; background:var(--bg-soft); cursor:pointer; transition:all 0.18s; position:relative; animation:fadeIn 0.2s ease; }
   .saved-card:hover { border-color:var(--black); background:var(--bg); box-shadow:0 4px 18px rgba(0,0,0,0.1); transform:translateY(-2px); }
   .sc-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:400; color:var(--black); margin-bottom:0.25rem; line-height:1.2; padding-right:1.2rem; }
@@ -986,6 +1005,14 @@ window.addEventListener('DOMContentLoaded', () => {
           <div class="recipes-panel-header">
             <span class="recipes-panel-title" id="recipes-panel-title">Toutes les recettes</span>
             <button class="btn btn-ghost-dark btn-sm" onclick="openModalFolder()" style="font-size:.6rem">+ Nouveau dossier</button>
+          </div>
+          <div class="rec-search-bar">
+            <span style="font-size:.75rem;">🔍</span>
+            <input type="text" class="rec-search-input" id="rec-search"
+              placeholder="Rechercher une recette…"
+              oninput="filterRecettes(this.value)">
+            <button class="rec-search-clear" id="rec-search-clear" onclick="clearRecSearch()">✕</button>
+            <span class="rec-search-count" id="rec-search-count"></span>
           </div>
           <div id="recettes-grid" class="rec-grid"></div>
           <div id="recettes-empty" class="rec-empty" style="display:none">
@@ -1601,12 +1628,35 @@ function renderFolders() {
 
 function selectFolder(id) {
   activeFolderId = id;
-  // Si on sélectionne un dossier, naviguer dans sa vue
   if (id !== '__all__' && id !== '__none__') {
     const f = folders.find(f=>f.id===id);
     if (f) currentFolderView = f.parentId || null;
   }
+  // Réinitialiser la recherche au changement de dossier
+  recSearchQuery = '';
+  const inp = document.getElementById('rec-search');
+  if (inp) inp.value = '';
+  const clearBtn = document.getElementById('rec-search-clear');
+  if (clearBtn) clearBtn.style.display = 'none';
   renderFolders();
+  renderRecettesPanel();
+}
+
+let recSearchQuery = '';
+
+function filterRecettes(q) {
+  recSearchQuery = (q||'').toLowerCase().trim();
+  const clearBtn = document.getElementById('rec-search-clear');
+  if (clearBtn) clearBtn.style.display = recSearchQuery ? 'block' : 'none';
+  renderRecettesPanel();
+}
+
+function clearRecSearch() {
+  recSearchQuery = '';
+  const inp = document.getElementById('rec-search');
+  if (inp) inp.value = '';
+  const clearBtn = document.getElementById('rec-search-clear');
+  if (clearBtn) clearBtn.style.display = 'none';
   renderRecettesPanel();
 }
 
@@ -1629,6 +1679,25 @@ function renderRecettesPanel() {
     const path = folderPath(activeFolderId).map(p=>p.nom).join(' › ');
     title.textContent = '📁 ' + path;
     filtered = savedRecettes.filter(r=>r.folderId===activeFolderId);
+  }
+
+  // Filtrer par recherche
+  if (recSearchQuery) {
+    filtered = filtered.filter(r => {
+      const nom    = (r.nom||'').toLowerCase();
+      const auteur = (r.auteur||'').toLowerCase();
+      const notes  = (r.notes||'').toLowerCase();
+      const ings   = (r.ingredients||[]).map(i=>(i.nom||'').toLowerCase()).join(' ');
+      return nom.includes(recSearchQuery) || auteur.includes(recSearchQuery)
+          || notes.includes(recSearchQuery) || ings.includes(recSearchQuery);
+    });
+  }
+  // Compteur
+  const countEl = document.getElementById('rec-search-count');
+  if (countEl) {
+    countEl.textContent = recSearchQuery
+      ? `${filtered.length} résultat${filtered.length>1?'s':''}`
+      : (filtered.length > 0 ? `${filtered.length} recette${filtered.length>1?'s':''}` : '');
   }
 
   filtered.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
