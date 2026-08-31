@@ -13,7 +13,7 @@
 <script type="module">
 // ── Firebase SDK ──────────────────────────────────────────
 import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
                                                   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
                                                   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -34,8 +34,19 @@ const provider = new GoogleAuthProvider();
 
 // ── Exposer les fonctions Firebase à l'app ────────────────
 window._fb = {
-  // Connexion Google
-  login: () => signInWithPopup(auth, provider),
+  // Connexion Google — popup avec fallback redirect
+  login: async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch(e) {
+      // Si popup bloqué, utiliser redirect
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user') {
+        await signInWithRedirect(auth, provider);
+      } else {
+        console.error('Login error:', e);
+      }
+    }
+  },
   // Déconnexion
   logout: () => signOut(auth),
 
@@ -57,6 +68,13 @@ window._fb = {
   // Surveiller l'état de connexion
   onAuth: (cb) => onAuthStateChanged(auth, cb),
 };
+
+// Gérer le résultat de redirect (si l'utilisateur revient après une redirection)
+getRedirectResult(auth).then(result => {
+  if (result && result.user) {
+    console.log('Connexion via redirect:', result.user.displayName);
+  }
+}).catch(e => console.warn('getRedirectResult:', e));
 
 // Déclencher l'init de l'app une fois Firebase prêt
 window.dispatchEvent(new Event('firebase-ready'));
